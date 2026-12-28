@@ -12,15 +12,25 @@
   --heat: 37, 125, 224; --chip: #eef3fa;
 }
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-theme="light"]) {
     --page: #0b0b0b; --surface: #191919; --ink: #efefef; --ink2: #9c9c9c; --hair: #333333; --grid: #2a2a2a;
     --head: #2b4a73; --zebra: #1e1e1e; --good: #0aac23; --crit: #dc3c3d; --neutral: #7a7a7a; --blue: #338ced;
     --heat: 51, 140, 237; --chip: #22303f;
   }
 }
+:root[data-theme="dark"] {
+  --page: #0b0b0b; --surface: #191919; --ink: #efefef; --ink2: #9c9c9c; --hair: #333333; --grid: #2a2a2a;
+  --head: #2b4a73; --zebra: #1e1e1e; --good: #0aac23; --crit: #dc3c3d; --neutral: #7a7a7a; --blue: #338ced;
+  --heat: 51, 140, 237; --chip: #22303f;
+}
+:root[data-theme="light"] { color-scheme: light; } :root[data-theme="dark"] { color-scheme: dark; }
+#theme { position: absolute; top: 16px; right: 24px; width: 34px; height: 34px; padding: 0; border-radius: 50%;
+         display: flex; align-items: center; justify-content: center; }
+#theme svg { width: 18px; height: 18px; fill: none; stroke: var(--ink); stroke-width: 2; stroke-linecap: round; }
+#theme:hover { border-color: var(--blue); }
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--page); color: var(--ink); font: 13px/1.45 "Segoe UI", system-ui, -apple-system, Arial, sans-serif; }
-header { padding: 18px 24px 8px; }
+header { position: relative; padding: 18px 70px 8px 24px; }
 h1 { font-size: 21px; margin: 0 0 2px; }
 h2 { font-size: 15px; margin: 0 0 8px; }
 .sub { color: var(--ink2); font-size: 12px; }
@@ -77,6 +87,7 @@ ul.find { margin: 0; padding-left: 18px; } ul.find li { margin-bottom: 6px; }
 <body>
 <header>
   <h1>GWC / DeliveryHero - interface dashboard 28 Dec 2026</h1>
+  <button id="theme" type="button"></button>
   <div class="sub" id="sources"></div>
 </header>
 <div class="bar">
@@ -434,7 +445,25 @@ const fl = $('#findings');
 if (D.findings.length) D.findings.forEach(f => { const li = document.createElement('li'); li.innerHTML = f; fl.appendChild(li); });
 else { const li = document.createElement('li'); li.textContent = 'No findings file was given.'; fl.appendChild(li); }
 let rt; window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(render, 150); });
-window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', render);
+// ------------------------------------------------------------------ light / dark button (choice kept in the browser)
+const mq = window.matchMedia('(prefers-color-scheme: dark)');
+const ICON = { sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+               moon: '<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>' };
+const isDark = () => (document.documentElement.dataset.theme || (mq.matches ? 'dark' : 'light')) === 'dark';
+function themeButton() {
+  const b = $('#theme'), dark = isDark();
+  b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true">' + (dark ? ICON.sun : ICON.moon) + '</svg>';
+  b.title = dark ? 'Switch to light mode' : 'Switch to dark mode'; b.setAttribute('aria-label', b.title);
+}
+try { const saved = localStorage.getItem('dashTheme'); if (saved) document.documentElement.dataset.theme = saved; } catch (e) {}
+$('#theme').onclick = () => {
+  const next = isDark() ? 'light' : 'dark';
+  document.documentElement.dataset.theme = next;
+  try { localStorage.setItem('dashTheme', next); } catch (e) {}
+  themeButton(); render();
+};
+themeButton();
+mq.addEventListener('change', () => { themeButton(); render(); });
 if (location.hash === '#log') document.querySelector('[data-tab="log"]').click(); else render();
 </script>
 </body>
