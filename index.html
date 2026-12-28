@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GWC / DeliveryHero - interface dashboard 28 Dec 2026</title>
+<style>
+:root {
+  --page: #f9f9f9; --surface: #ffffff; --ink: #191919; --ink2: #666666; --hair: #e3e3e3; --grid: #ececec;
+  --head: #1f3a5f; --zebra: #f6f7f9; --good: #0aac23; --crit: #dc3c3d; --neutral: #9c9c9c; --blue: #257de0;
+  --heat: 37, 125, 224; --chip: #eef3fa;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #0b0b0b; --surface: #191919; --ink: #efefef; --ink2: #9c9c9c; --hair: #333333; --grid: #2a2a2a;
+    --head: #2b4a73; --zebra: #1e1e1e; --good: #0aac23; --crit: #dc3c3d; --neutral: #7a7a7a; --blue: #338ced;
+    --heat: 51, 140, 237; --chip: #22303f;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--page); color: var(--ink); font: 13px/1.45 "Segoe UI", system-ui, -apple-system, Arial, sans-serif; }
+header { padding: 18px 24px 8px; }
+h1 { font-size: 21px; margin: 0 0 2px; }
+h2 { font-size: 15px; margin: 0 0 8px; }
+.sub { color: var(--ink2); font-size: 12px; }
+.bar { position: sticky; top: 0; z-index: 5; display: flex; flex-wrap: wrap; gap: 10px; align-items: center;
+       padding: 10px 24px; background: var(--page); border-bottom: 1px solid var(--hair); }
+.bar label { color: var(--ink2); font-size: 12px; }
+select, button { font: inherit; color: var(--ink); background: var(--surface); border: 1px solid var(--hair);
+                 border-radius: 6px; padding: 4px 8px; }
+button { cursor: pointer; }
+button.on { background: var(--head); color: #fff; border-color: var(--head); }
+.chips { display: flex; flex-wrap: wrap; gap: 4px; }
+.chip { font-size: 11.5px; padding: 2px 8px; border-radius: 12px; border: 1px solid var(--hair); background: var(--surface);
+        cursor: pointer; user-select: none; }
+.chip.on { background: var(--chip); border-color: var(--blue); }
+.tabs { display: flex; gap: 6px; padding: 12px 24px 0; }
+.tabs button { border-radius: 6px 6px 0 0; }
+main { padding: 12px 24px 40px; }
+.grid { display: grid; gap: 14px; grid-template-columns: repeat(12, 1fr); }
+.card { background: var(--surface); border: 1px solid var(--hair); border-radius: 8px; padding: 14px 16px; min-width: 0; }
+.c12 { grid-column: span 12; } .c8 { grid-column: span 8; } .c7 { grid-column: span 7; } .c6 { grid-column: span 6; }
+.c5 { grid-column: span 5; } .c4 { grid-column: span 4; }
+@media (max-width: 1100px) { .c8, .c7, .c6, .c5, .c4 { grid-column: span 12; } }
+.kpis { display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; }
+@media (max-width: 900px) { .kpis { grid-template-columns: repeat(3, 1fr); } }
+.kpi { background: var(--surface); border: 1px solid var(--hair); border-radius: 8px; padding: 10px 12px; }
+.kpi b { display: block; font-size: 24px; line-height: 1.2; }
+.kpi span { color: var(--ink2); font-size: 12px; }
+.note { color: var(--ink2); font-size: 11.5px; margin-top: 6px; }
+.legend { display: flex; gap: 14px; color: var(--ink2); font-size: 12px; margin-bottom: 4px; }
+.legend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 5px; vertical-align: -1px; }
+svg text { fill: var(--ink2); font-size: 11px; }
+svg .lab { fill: var(--ink); }
+.mark { cursor: default; }
+.mark:hover, .mark:focus { opacity: .8; outline: none; }
+table { border-collapse: collapse; width: 100%; font-size: 12px; }
+th { background: var(--head); color: #fff; text-align: left; font-weight: 600; padding: 5px 7px; cursor: pointer;
+     white-space: nowrap; position: sticky; top: 0; }
+th.num, td.num { text-align: right; }
+th:after { content: ""; }
+th.asc:after { content: " \25B2"; font-size: 9px; } th.desc:after { content: " \25BC"; font-size: 9px; }
+td { padding: 4px 7px; border-bottom: 1px solid var(--hair); vertical-align: top; }
+tbody tr:nth-child(even) td { background: var(--zebra); }
+td.heat { text-align: right; }
+.fail { color: var(--crit); font-size: 11px; }
+.scroll { max-height: 420px; overflow: auto; border: 1px solid var(--hair); border-radius: 6px; }
+ul.find { margin: 0; padding-left: 18px; } ul.find li { margin-bottom: 6px; }
+#tip { position: fixed; pointer-events: none; z-index: 20; background: var(--surface); color: var(--ink);
+       border: 1px solid var(--hair); border-radius: 6px; padding: 6px 9px; font-size: 12px; box-shadow: 0 2px 8px rgba(0,0,0,.15);
+       display: none; max-width: 340px; }
+#tip .v { font-weight: 700; } #tip .k { display: inline-block; width: 12px; height: 2px; vertical-align: 3px; margin-right: 6px; }
+.hidden { display: none; }
+</style>
+</head>
+<body>
+<header>
+  <h1>GWC / DeliveryHero - interface dashboard 28 Dec 2026</h1>
+  <div class="sub" id="sources"></div>
+</header>
+<div class="bar">
+  <label>From</label><select id="from"></select>
+  <label>To</label><select id="to"></select>
+  <button data-preset="1">Last day</button><button data-preset="7">Last 7 days</button><button data-preset="all">All</button>
+  <label style="margin-left:10px">Direction</label>
+  <button data-dir="all" class="on">All</button><button data-dir="in">Inbound</button><button data-dir="out">Outbound</button>
+  <label style="margin-left:10px">Interfaces</label>
+  <div class="chips" id="chips"></div>
+  <button id="allif">All</button>
+</div>
+<div class="tabs"><button data-tab="stg" class="on">Staging records</button><button data-tab="log">Log table</button></div>
+<main>
+  <section id="tab-stg">
+    <div class="kpis" id="kpi-stg"></div>
+    <div class="grid" style="margin-top:14px">
+      <div class="card c7"><h2>Records per interface</h2><div class="legend" id="lg1"></div><div id="ch-if"></div>
+        <div class="note">A record is one staging row (one product, supplier, order, event or run). One Boomi message can hold
+        several records. #1 keeps only the latest request per SKU: see the Log table tab for its calls.</div></div>
+      <div class="card c5"><h2>Key findings</h2><ul class="find" id="findings"></ul></div>
+      <div class="card c12"><h2>Records per day</h2><div class="legend" id="lg2"></div><div id="ch-day"></div></div>
+      <div class="card c12"><h2>Records per interface and day <span class="sub">(failed in red; shading by records)</span></h2>
+        <div class="scroll" id="tb-heat"></div></div>
+      <div class="card c7"><h2>#1 Item: rejected SKUs per category path <span class="sub">(whole period)</span></h2>
+        <div id="ch-paths"></div><div class="note">CATEGORY_NOT_MAPPED: the path is not in DeliveryHero_STG_ITEM_CATEGORY.
+        A rejected item is accepted when it is sent again after its path is loaded (category mapping and L2 route).</div></div>
+      <div class="card c5"><h2>Outbound events waiting now</h2><div id="tb-pend"></div></div>
+      <div class="card c12"><h2>Failure reasons <span class="sub">(whole period)</span></h2><div class="scroll" id="tb-rsn"></div></div>
+      <div class="card c12"><h2>Records per day, interface and status</h2><div class="scroll" id="tb-stat"></div></div>
+    </div>
+  </section>
+  <section id="tab-log" class="hidden">
+    <div class="kpis" id="kpi-log"></div>
+    <div class="grid" style="margin-top:14px">
+      <div class="card c12"><h2>Log lines per day</h2><div class="legend" id="lg3"></div><div id="ch-lday"></div>
+        <div class="note">Classes are read from the line text (upper-case words). One call writes one or more lines. Test runs are counted too.</div></div>
+      <div class="card c12"><h2>#1 Item calls per day</h2><div class="legend" id="lg4"></div><div id="ch-item"></div>
+        <div style="margin-top:8px" id="tb-item"></div>
+        <div class="note">Calls = summary lines ("Staged n item(s)"). Rejects per SKU = rejected lines / distinct rejected SKUs.</div></div>
+      <div class="card c12"><h2>Log lines per hour <span class="sub" id="hourday"></span></h2><div class="scroll" id="tb-hour"></div>
+        <div class="note">16 lines an hour = one call every 15 minutes for each of the four warehouses.</div></div>
+      <div class="card c12"><h2>Log lines per interface <span class="sub">(whole period)</span></h2><div class="scroll" id="tb-ltot"></div></div>
+      <div class="card c7"><h2>#1 SKUs rejected most often <span class="sub">(whole period)</span></h2><div class="scroll" id="tb-sku"></div></div>
+      <div class="card c5"><h2>Failed and error lines by reason <span class="sub">(whole period)</span></h2><div class="scroll" id="tb-lrsn"></div></div>
+    </div>
+  </section>
+</main>
+<div id="tip"></div>
+<script>
+const D = {"from": "2026-12-15", "to": "2026-12-28", "runs": {"staging": "28 Dec 2026 12:07", "log": "28 Dec 2026 12:37"}, "interfaces": [{"wf": "#1", "name": "Item", "dir": "in", "found": true}, {"wf": "#2", "name": "Supplier", "dir": "in", "found": true}, {"wf": "#3", "name": "Warehouse", "dir": "in", "found": true}, {"wf": "#4", "name": "Purchase order", "dir": "in", "found": true}, {"wf": "#5", "name": "PO receipt (GRN)", "dir": "out", "found": true}, {"wf": "#6", "name": "Shipment request", "dir": "in", "found": true}, {"wf": "#7", "name": "Shipment confirmation", "dir": "out", "found": true}, {"wf": "#8", "name": "Inventory reconciliation", "dir": "out", "found": true}, {"wf": "#9", "name": "PO cancel", "dir": "in", "found": true}, {"wf": "#10", "name": "Store transfer cancel", "dir": "in", "found": true}, {"wf": "#11", "name": "Inbound shipment", "dir": "in", "found": true}, {"wf": "#12", "name": "Store transfer receipt", "dir": "out", "found": true}, {"wf": "#16", "name": "Supplier return request", "dir": "in", "found": true}, {"wf": "#17", "name": "Supplier return ack", "dir": "out", "found": true}, {"wf": "#18", "name": "Supplier return complete", "dir": "out", "found": true}, {"wf": "#19", "name": "Inventory sync", "dir": "out", "found": true}], "sday": [{"d": "2026-12-28", "wf": "#1", "rec": 1741, "ok": 1449, "fail": 292, "dup": 0, "msg": 1741}, {"d": "2026-12-28", "wf": "#3", "rec": 15, "ok": 15, "fail": 0, "dup": 0, "msg": 15}, {"d": "2026-12-28", "wf": "#8", "rec": 196, "ok": 196, "fail": 0, "dup": 0, "msg": 49}, {"d": "2026-12-27", "wf": "#1", "rec": 798, "ok": 794, "fail": 4, "dup": 0, "msg": 798}, {"d": "2026-12-27", "wf": "#3", "rec": 57, "ok": 57, "fail": 0, "dup": 0, "msg": 57}, {"d": "2026-12-27", "wf": "#8", "rec": 180, "ok": 180, "fail": 0, "dup": 0, "msg": 45}, {"d": "2026-12-24", "wf": "#1", "rec": 116, "ok": 110, "fail": 6, "dup": 0, "msg": 116}, {"d": "2026-12-24", "wf": "#2", "rec": 17, "ok": 12, "fail": 5, "dup": 0, "msg": 17}, {"d": "2026-12-24", "wf": "#3", "rec": 19, "ok": 14, "fail": 5, "dup": 0, "msg": 19}, {"d": "2026-12-24", "wf": "#4", "rec": 15, "ok": 8, "fail": 5, "dup": 2, "msg": 15}, {"d": "2026-12-24", "wf": "#6", "rec": 15, "ok": 6, "fail": 8, "dup": 1, "msg": 15}, {"d": "2026-12-24", "wf": "#7", "rec": 1, "ok": 1, "fail": 0, "dup": 0, "msg": 1}, {"d": "2026-12-24", "wf": "#8", "rec": 41, "ok": 5, "fail": 36, "dup": 0, "msg": 2}, {"d": "2026-12-24", "wf": "#9", "rec": 12, "ok": 4, "fail": 6, "dup": 2, "msg": 12}, {"d": "2026-12-24", "wf": "#10", "rec": 11, "ok": 4, "fail": 5, "dup": 2, "msg": 11}, {"d": "2026-12-24", "wf": "#11", "rec": 13, "ok": 4, "fail": 7, "dup": 2, "msg": 13}, {"d": "2026-12-24", "wf": "#12", "rec": 1, "ok": 1, "fail": 0, "dup": 0, "msg": 1}, {"d": "2026-12-24", "wf": "#16", "rec": 19, "ok": 4, "fail": 13, "dup": 2, "msg": 19}, {"d": "2026-12-24", "wf": "#17", "rec": 21, "ok": 21, "fail": 0, "dup": 0, "msg": 21}, {"d": "2026-12-24", "wf": "#18", "rec": 1, "ok": 1, "fail": 0, "dup": 0, "msg": 1}, {"d": "2026-12-23", "wf": "#2", "rec": 1, "ok": 1, "fail": 0, "dup": 0, "msg": 1}, {"d": "2026-12-23", "wf": "#11", "rec": 1, "ok": 1, "fail": 0, "dup": 0, "msg": 1}, {"d": "2026-12-23", "wf": "#16", "rec": 1, "ok": 1, "fail": 0, "dup": 0, "msg": 1}, {"d": "2026-12-23", "wf": "#17", "rec": 1, "ok": 1, "fail": 0, "dup": 0, "msg": 1}, {"d": "2026-12-22", "wf": "#3", "rec": 3, "ok": 3, "fail": 0, "dup": 0, "msg": 3}, {"d": "2026-12-21", "wf": "#3", "rec": 15, "ok": 15, "fail": 0, "dup": 0, "msg": 15}, {"d": "2026-12-20", "wf": "#3", "rec": 17, "ok": 17, "fail": 0, "dup": 0, "msg": 17}, {"d": "2026-12-19", "wf": "#3", "rec": 24, "ok": 24, "fail": 0, "dup": 0, "msg": 24}, {"d": "2026-12-18", "wf": "#3", "rec": 64, "ok": 64, "fail": 0, "dup": 0, "msg": 64}, {"d": "2026-12-17", "wf": "#3", "rec": 58, "ok": 58, "fail": 0, "dup": 0, "msg": 58}, {"d": "2026-12-17", "wf": "#4", "rec": 1, "ok": 1, "fail": 0, "dup": 0, "msg": 1}, {"d": "2026-12-17", "wf": "#6", "rec": 1, "ok": 1, "fail": 0, "dup": 0, "msg": 1}, {"d": "2026-12-17", "wf": "#9", "rec": 1, "ok": 1, "fail": 0, "dup": 0, "msg": 1}, {"d": "2026-12-17", "wf": "#10", "rec": 1, "ok": 1, "fail": 0, "dup": 0, "msg": 1}, {"d": "2026-12-16", "wf": "#2", "rec": 1, "ok": 0, "fail": 1, "dup": 0, "msg": 1}, {"d": "2026-12-15", "wf": "#4", "rec": 5, "ok": 0, "fail": 0, "dup": 5, "msg": 5}, {"d": "2026-12-15", "wf": "#5", "rec": 4, "ok": 0, "fail": 4, "dup": 0, "msg": 4}, {"d": "2026-12-15", "wf": "#6", "rec": 3, "ok": 0, "fail": 0, "dup": 3, "msg": 3}], "sstat": [{"d": "2026-12-28", "wf": "#1", "st": "ERROR", "grp": "FAILED", "rec": 1}, {"d": "2026-12-28", "wf": "#1", "st": "REJECTED", "grp": "FAILED", "rec": 291}, {"d": "2026-12-28", "wf": "#1", "st": "CREATED", "grp": "OK", "rec": 819}, {"d": "2026-12-28", "wf": "#1", "st": "UPDATED", "grp": "OK", "rec": 630}, {"d": "2026-12-28", "wf": "#3", "st": "UPDATED", "grp": "OK", "rec": 15}, {"d": "2026-12-28", "wf": "#8", "st": "SUCCESS", "grp": "OK", "rec": 196}, {"d": "2026-12-27", "wf": "#1", "st": "REJECTED", "grp": "FAILED", "rec": 4}, {"d": "2026-12-27", "wf": "#1", "st": "CREATED", "grp": "OK", "rec": 626}, {"d": "2026-12-27", "wf": "#1", "st": "UPDATED", "grp": "OK", "rec": 168}, {"d": "2026-12-27", "wf": "#3", "st": "UPDATED", "grp": "OK", "rec": 57}, {"d": "2026-12-27", "wf": "#8", "st": "SUCCESS", "grp": "OK", "rec": 180}, {"d": "2026-12-24", "wf": "#1", "st": "ERROR", "grp": "FAILED", "rec": 1}, {"d": "2026-12-24", "wf": "#1", "st": "REJECTED", "grp": "FAILED", "rec": 5}, {"d": "2026-12-24", "wf": "#1", "st": "CREATED", "grp": "OK", "rec": 109}, {"d": "2026-12-24", "wf": "#1", "st": "UPDATED", "grp": "OK", "rec": 1}, {"d": "2026-12-24", "wf": "#2", "st": "FAILED", "grp": "FAILED", "rec": 5}, {"d": "2026-12-24", "wf": "#2", "st": "CREATED", "grp": "OK", "rec": 7}, {"d": "2026-12-24", "wf": "#2", "st": "UPDATED", "grp": "OK", "rec": 5}, {"d": "2026-12-24", "wf": "#3", "st": "FAILED", "grp": "FAILED", "rec": 5}, {"d": "2026-12-24", "wf": "#3", "st": "CREATED", "grp": "OK", "rec": 7}, {"d": "2026-12-24", "wf": "#3", "st": "UPDATED", "grp": "OK", "rec": 7}, {"d": "2026-12-24", "wf": "#4", "st": "ALREADY_PROCESSED", "grp": "DUPLICATE", "rec": 2}, {"d": "2026-12-24", "wf": "#4", "st": "FAILED", "grp": "FAILED", "rec": 5}, {"d": "2026-12-24", "wf": "#4", "st": "SUCCESS", "grp": "OK", "rec": 8}, {"d": "2026-12-24", "wf": "#6", "st": "ALREADY_PROCESSED", "grp": "DUPLICATE", "rec": 1}, {"d": "2026-12-24", "wf": "#6", "st": "FAILED", "grp": "FAILED", "rec": 8}, {"d": "2026-12-24", "wf": "#6", "st": "SUCCESS", "grp": "OK", "rec": 6}, {"d": "2026-12-24", "wf": "#7", "st": "SUCCESS", "grp": "OK", "rec": 1}, {"d": "2026-12-24", "wf": "#8", "st": "FAILED", "grp": "FAILED", "rec": 36}, {"d": "2026-12-24", "wf": "#8", "st": "SUCCESS", "grp": "OK", "rec": 5}, {"d": "2026-12-24", "wf": "#9", "st": "ALREADY_PROCESSED", "grp": "DUPLICATE", "rec": 1}, {"d": "2026-12-24", "wf": "#9", "st": "DUPLICATE", "grp": "DUPLICATE", "rec": 1}, {"d": "2026-12-24", "wf": "#9", "st": "FAILED", "grp": "FAILED", "rec": 6}, {"d": "2026-12-24", "wf": "#9", "st": "SUCCESS", "grp": "OK", "rec": 4}, {"d": "2026-12-24", "wf": "#10", "st": "ALREADY_PROCESSED", "grp": "DUPLICATE", "rec": 1}, {"d": "2026-12-24", "wf": "#10", "st": "DUPLICATE", "grp": "DUPLICATE", "rec": 1}, {"d": "2026-12-24", "wf": "#10", "st": "FAILED", "grp": "FAILED", "rec": 5}, {"d": "2026-12-24", "wf": "#10", "st": "SUCCESS", "grp": "OK", "rec": 4}, {"d": "2026-12-24", "wf": "#11", "st": "ALREADY_PROCESSED", "grp": "DUPLICATE", "rec": 2}, {"d": "2026-12-24", "wf": "#11", "st": "FAILED", "grp": "FAILED", "rec": 7}, {"d": "2026-12-24", "wf": "#11", "st": "SUCCESS", "grp": "OK", "rec": 4}, {"d": "2026-12-24", "wf": "#12", "st": "SUCCESS", "grp": "OK", "rec": 1}, {"d": "2026-12-24", "wf": "#16", "st": "ALREADY_PROCESSED", "grp": "DUPLICATE", "rec": 2}, {"d": "2026-12-24", "wf": "#16", "st": "FAILED", "grp": "FAILED", "rec": 13}, {"d": "2026-12-24", "wf": "#16", "st": "SUCCESS", "grp": "OK", "rec": 4}, {"d": "2026-12-24", "wf": "#17", "st": "GENERATED", "grp": "OK", "rec": 21}, {"d": "2026-12-24", "wf": "#18", "st": "SUCCESS", "grp": "OK", "rec": 1}, {"d": "2026-12-23", "wf": "#2", "st": "CREATED", "grp": "OK", "rec": 1}, {"d": "2026-12-23", "wf": "#11", "st": "SUCCESS", "grp": "OK", "rec": 1}, {"d": "2026-12-23", "wf": "#16", "st": "SUCCESS", "grp": "OK", "rec": 1}, {"d": "2026-12-23", "wf": "#17", "st": "GENERATED", "grp": "OK", "rec": 1}, {"d": "2026-12-22", "wf": "#3", "st": "UPDATED", "grp": "OK", "rec": 3}, {"d": "2026-12-21", "wf": "#3", "st": "UPDATED", "grp": "OK", "rec": 15}, {"d": "2026-12-20", "wf": "#3", "st": "CREATED", "grp": "OK", "rec": 1}, {"d": "2026-12-20", "wf": "#3", "st": "UPDATED", "grp": "OK", "rec": 16}, {"d": "2026-12-19", "wf": "#3", "st": "UPDATED", "grp": "OK", "rec": 24}, {"d": "2026-12-18", "wf": "#3", "st": "UPDATED", "grp": "OK", "rec": 64}, {"d": "2026-12-17", "wf": "#3", "st": "CREATED", "grp": "OK", "rec": 4}, {"d": "2026-12-17", "wf": "#3", "st": "UPDATED", "grp": "OK", "rec": 54}, {"d": "2026-12-17", "wf": "#4", "st": "SUCCESS", "grp": "OK", "rec": 1}, {"d": "2026-12-17", "wf": "#6", "st": "SUCCESS", "grp": "OK", "rec": 1}, {"d": "2026-12-17", "wf": "#9", "st": "SUCCESS", "grp": "OK", "rec": 1}, {"d": "2026-12-17", "wf": "#10", "st": "SUCCESS", "grp": "OK", "rec": 1}, {"d": "2026-12-16", "wf": "#2", "st": "FAILED", "grp": "FAILED", "rec": 1}, {"d": "2026-12-15", "wf": "#4", "st": "ALREADY_PROCESSED", "grp": "DUPLICATE", "rec": 5}, {"d": "2026-12-15", "wf": "#5", "st": "FAILED", "grp": "FAILED", "rec": 4}, {"d": "2026-12-15", "wf": "#6", "st": "ALREADY_PROCESSED", "grp": "DUPLICATE", "rec": 3}], "reasons": [{"wf": "#1", "st": "REJECTED", "code": "CATEGORY_NOT_MAPPED", "n": 297, "days": 3, "last": "2026-12-28 11:32"}, {"wf": "#1", "st": "REJECTED", "code": "VALIDATION", "n": 2, "days": 1, "last": "2026-12-24 23:04"}, {"wf": "#1", "st": "ERROR", "code": "SQL_ERROR", "n": 2, "days": 2, "last": "2026-12-28 11:31"}, {"wf": "#1", "st": "REJECTED", "code": "NO_L2_ROUTE", "n": 1, "days": 1, "last": "2026-12-24 23:04"}, {"wf": "#2", "st": "FAILED", "code": "LENGTH_EXCEEDED", "n": 3, "days": 2, "last": "2026-12-24 14:48"}, {"wf": "#2", "st": "FAILED", "code": "INVALID_ID", "n": 2, "days": 1, "last": "2026-12-24 14:48"}, {"wf": "#2", "st": "FAILED", "code": "KEY_CONFLICT", "n": 1, "days": 1, "last": "2026-12-24 14:48"}, {"wf": "#3", "st": "FAILED", "code": "INVALID_ID", "n": 2, "days": 1, "last": "2026-12-24 15:07"}, {"wf": "#3", "st": "FAILED", "code": "KEY_CONFLICT", "n": 1, "days": 1, "last": "2026-12-24 15:07"}, {"wf": "#3", "st": "FAILED", "code": "LENGTH_EXCEEDED", "n": 1, "days": 1, "last": "2026-12-24 15:07"}, {"wf": "#3", "st": "FAILED", "code": "INVALID_GLOBAL_ID", "n": 1, "days": 1, "last": "2026-12-24 15:07"}, {"wf": "#4", "st": "FAILED", "code": "INVALID_FIRST_SKU", "n": 1, "days": 1, "last": "2026-12-24 19:37"}, {"wf": "#4", "st": "FAILED", "code": "INVALID_ID", "n": 1, "days": 1, "last": "2026-12-24 19:37"}, {"wf": "#4", "st": "FAILED", "code": "INVALID_LINES", "n": 1, "days": 1, "last": "2026-12-24 19:37"}, {"wf": "#4", "st": "FAILED", "code": "LENGTH_EXCEEDED", "n": 1, "days": 1, "last": "2026-12-24 19:37"}, {"wf": "#4", "st": "FAILED", "code": "NO_LINES", "n": 1, "days": 1, "last": "2026-12-24 19:37"}, {"wf": "#5", "st": "FAILED", "code": "MISSING_ARRIVAL_TIME", "n": 4, "days": 1, "last": "2026-12-15 17:45"}, {"wf": "#6", "st": "FAILED", "code": "INVALID_LINES", "n": 2, "days": 1, "last": "2026-12-24 22:02"}, {"wf": "#6", "st": "FAILED", "code": "INVALID_SHIPMENT_TYPE", "n": 1, "days": 1, "last": "2026-12-24 22:02"}, {"wf": "#6", "st": "FAILED", "code": "INVALID_TRANSFER_ID", "n": 1, "days": 1, "last": "2026-12-24 22:02"}, {"wf": "#6", "st": "FAILED", "code": "NO_LINES", "n": 1, "days": 1, "last": "2026-12-24 22:02"}, {"wf": "#6", "st": "FAILED", "code": "TRANSFER_ID_CONFLICT", "n": 1, "days": 1, "last": "2026-12-24 22:02"}, {"wf": "#6", "st": "FAILED", "code": "FIELD_LENGTH_EXCEEDED", "n": 1, "days": 1, "last": "2026-12-24 22:02"}, {"wf": "#6", "st": "FAILED", "code": "FIRST_SKU_NOT_FOUND", "n": 1, "days": 1, "last": "2026-12-24 22:02"}, {"wf": "#8", "st": "FAILED", "code": "CONFIG_MISSING", "n": 36, "days": 1, "last": "2026-12-24 18:25"}, {"wf": "#9", "st": "FAILED", "code": "REFERENCE_MISMATCH", "n": 2, "days": 1, "last": "2026-12-24 22:09"}, {"wf": "#9", "st": "FAILED", "code": "INVALID_ID", "n": 1, "days": 1, "last": "2026-12-24 22:09"}, {"wf": "#9", "st": "FAILED", "code": "LENGTH_EXCEEDED", "n": 1, "days": 1, "last": "2026-12-24 22:09"}, {"wf": "#9", "st": "FAILED", "code": "NOT_ELIGIBLE", "n": 1, "days": 1, "last": "2026-12-24 22:09"}, {"wf": "#9", "st": "FAILED", "code": "ORIGINAL_NOT_FOUND", "n": 1, "days": 1, "last": "2026-12-24 22:09"}, {"wf": "#10", "st": "FAILED", "code": "ALLOCATED_OR_PICKED", "n": 1, "days": 1, "last": "2026-12-24 22:10"}, {"wf": "#10", "st": "FAILED", "code": "LENGTH_EXCEEDED", "n": 1, "days": 1, "last": "2026-12-24 22:10"}, {"wf": "#10", "st": "FAILED", "code": "ORDER_NOT_FOUND", "n": 1, "days": 1, "last": "2026-12-24 22:10"}, {"wf": "#10", "st": "FAILED", "code": "REFERENCE_MISMATCH", "n": 1, "days": 1, "last": "2026-12-24 22:10"}, {"wf": "#10", "st": "FAILED", "code": "TRANSFER_ID_MISMATCH", "n": 1, "days": 1, "last": "2026-12-24 22:10"}, {"wf": "#11", "st": "FAILED", "code": "INVALID_LINES", "n": 2, "days": 1, "last": "2026-12-24 22:18"}, {"wf": "#11", "st": "FAILED", "code": "INVALID_SHIPMENT_TYPE", "n": 1, "days": 1, "last": "2026-12-24 22:18"}, {"wf": "#11", "st": "FAILED", "code": "INVALID_TRANSFER_ID", "n": 1, "days": 1, "last": "2026-12-24 22:18"}, {"wf": "#11", "st": "FAILED", "code": "NO_LINES", "n": 1, "days": 1, "last": "2026-12-24 22:18"}, {"wf": "#11", "st": "FAILED", "code": "FIELD_LENGTH_EXCEEDED", "n": 1, "days": 1, "last": "2026-12-24 22:18"}, {"wf": "#11", "st": "FAILED", "code": "FIRST_SKU_NOT_FOUND", "n": 1, "days": 1, "last": "2026-12-24 22:18"}, {"wf": "#16", "st": "FAILED", "code": "INVALID_LINES", "n": 3, "days": 1, "last": "2026-12-24 22:41"}, {"wf": "#16", "st": "FAILED", "code": "INVALID_SUPPLIER_ID", "n": 2, "days": 1, "last": "2026-12-24 22:41"}, {"wf": "#16", "st": "FAILED", "code": "NO_LINES", "n": 1, "days": 1, "last": "2026-12-24 22:41"}, {"wf": "#16", "st": "FAILED", "code": "SUPPLIER_MAPPING_AMBIGUOUS", "n": 1, "days": 1, "last": "2026-12-24 22:41"}, {"wf": "#16", "st": "FAILED", "code": "SUPPLIER_NOT_IN_WAREHOUSE", "n": 1, "days": 1, "last": "2026-12-24 22:41"}, {"wf": "#16", "st": "FAILED", "code": "SUPPLIER_NOT_MAPPED", "n": 1, "days": 1, "last": "2026-12-24 22:41"}, {"wf": "#16", "st": "FAILED", "code": "INVALID_REASON", "n": 1, "days": 1, "last": "2026-12-24 22:41"}, {"wf": "#16", "st": "FAILED", "code": "INVALID_REFERENCE", "n": 1, "days": 1, "last": "2026-12-24 22:41"}, {"wf": "#16", "st": "FAILED", "code": "FIELD_LENGTH_EXCEEDED", "n": 1, "days": 1, "last": "2026-12-24 22:41"}, {"wf": "#16", "st": "FAILED", "code": "FIRST_SKU_NOT_FOUND", "n": 1, "days": 1, "last": "2026-12-24 22:41"}], "pending": [], "paths": [{"reason": "CATEGORY_NOT_MAPPED", "path": "General Merchandise|Toys|Activity Toys", "n": 199, "last": "2026-12-28 11:32"}, {"reason": "CATEGORY_NOT_MAPPED", "path": "General Merchandise|Books / Magazines|Books", "n": 67, "last": "2026-12-28 11:32"}, {"reason": "CATEGORY_NOT_MAPPED", "path": "General Merchandise|Apparel / Footwear / Sports Equipment|apparel", "n": 11, "last": "2026-12-28 11:32"}, {"reason": "CATEGORY_NOT_MAPPED", "path": "Beverages|Juice / Ice Tea / Sports / Energy|Energy Drink", "n": 6, "last": "2026-12-28 06:47"}, {"reason": "CATEGORY_NOT_MAPPED", "path": "Aroma|Aroma2|Aroma3", "n": 2, "last": "2026-12-28 11:32"}, {"reason": "CATEGORY_NOT_MAPPED", "path": "Packaged Foods|Canned / Jarred / Instant Meals", "n": 2, "last": "2026-12-28 11:01"}, {"reason": "CATEGORY_NOT_MAPPED", "path": "Ready To Consume|Beverages|Soft Drinks", "n": 2, "last": "2026-12-28 07:46"}, {"reason": "CATEGORY_NOT_MAPPED", "path": "Beverages|Soft Drinks / Mixers|Cola", "n": 1, "last": "2026-12-27 17:16"}, {"reason": "CATEGORY_NOT_MAPPED", "path": "HS Fresh produce|HS Vegetable|HS Fresh Vegetable", "n": 1, "last": "2026-12-28 06:47"}, {"reason": "CATEGORY_NOT_MAPPED", "path": "Personal Care / Baby / Health|Baby|Baby Food", "n": 1, "last": "2026-12-28 11:16"}, {"reason": "CATEGORY_NOT_MAPPED", "path": "Personal Care / Baby / Health|Baby|Baby Hygiene", "n": 1, "last": "2026-12-28 08:46"}, {"reason": "CATEGORY_NOT_MAPPED", "path": "Produce|Vegetables|Organic", "n": 1, "last": "2026-12-28 11:31"}, {"reason": "CATEGORY_NOT_MAPPED", "path": "Produce|Vegetables|Regular", "n": 1, "last": "2026-12-28 10:16"}, {"reason": "NO_L2_ROUTE", "path": "QA L1|QA L2|QA NO ROUTE", "n": 1, "last": "2026-12-24 23:04"}, {"reason": "CATEGORY_NOT_MAPPED", "path": "QA L1|QA L2|QA NO SUCH", "n": 1, "last": "2026-12-24 23:04"}, {"reason": "CATEGORY_NOT_MAPPED", "path": "Ready To Consume|Beverages|Rtd Iced Tea", "n": 1, "last": "2026-12-28 07:32"}], "lsrc": {"lines": 168193, "first": "2026-12-15 11:25", "last": "2026-12-28 12:31", "col": "LogDate"}, "lday": [{"d": "2026-12-28", "wf": "#1", "name": "Item Import", "e": 19119, "s": 0, "f": 5481, "x": 0, "i": 13638}, {"d": "2026-12-28", "wf": "#3", "name": "Warehouse Import", "e": 30, "s": 15, "f": 0, "x": 0, "i": 15}, {"d": "2026-12-28", "wf": "#5", "name": "PO Receipt Export", "e": 204, "s": 0, "f": 0, "x": 0, "i": 204}, {"d": "2026-12-28", "wf": "#7", "name": "Shipment Confirmation Export", "e": 204, "s": 0, "f": 0, "x": 0, "i": 204}, {"d": "2026-12-28", "wf": "#8", "name": "Inventory Reconciliation Export", "e": 204, "s": 204, "f": 0, "x": 0, "i": 0}, {"d": "2026-12-28", "wf": "#12", "name": "ST Receipt Export", "e": 204, "s": 0, "f": 0, "x": 0, "i": 204}, {"d": "2026-12-28", "wf": "#18", "name": "SR Completed Export", "e": 204, "s": 0, "f": 0, "x": 0, "i": 204}, {"d": "2026-12-28", "wf": "#19", "name": "Inventory Sync Export", "e": 3, "s": 0, "f": 1, "x": 2, "i": 0}, {"d": "2026-12-27", "wf": "#1", "name": "Item Import", "e": 17582, "s": 0, "f": 5658, "x": 0, "i": 11924}, {"d": "2026-12-27", "wf": "#3", "name": "Warehouse Import", "e": 114, "s": 57, "f": 0, "x": 0, "i": 57}, {"d": "2026-12-27", "wf": "#5", "name": "PO Receipt Export", "e": 180, "s": 0, "f": 0, "x": 0, "i": 180}, {"d": "2026-12-27", "wf": "#7", "name": "Shipment Confirmation Export", "e": 179, "s": 0, "f": 0, "x": 0, "i": 179}, {"d": "2026-12-27", "wf": "#8", "name": "Inventory Reconciliation Export", "e": 180, "s": 180, "f": 0, "x": 0, "i": 0}, {"d": "2026-12-27", "wf": "#12", "name": "ST Receipt Export", "e": 180, "s": 0, "f": 0, "x": 0, "i": 180}, {"d": "2026-12-27", "wf": "#18", "name": "SR Completed Export", "e": 182, "s": 1, "f": 0, "x": 0, "i": 181}, {"d": "2026-12-24", "wf": "#1", "name": "Item Import", "e": 2086, "s": 2, "f": 542, "x": 0, "i": 1542}, {"d": "2026-12-24", "wf": "#2", "name": "Supplier Import", "e": 67, "s": 26, "f": 21, "x": 0, "i": 20}, {"d": "2026-12-24", "wf": "#3", "name": "Warehouse Import", "e": 34, "s": 15, "f": 10, "x": 0, "i": 9}, {"d": "2026-12-24", "wf": "#4", "name": "Purchase Order Import", "e": 52, "s": 29, "f": 19, "x": 0, "i": 4}, {"d": "2026-12-24", "wf": "#6", "name": "Shipment Request Import", "e": 26, "s": 10, "f": 16, "x": 0, "i": 0}, {"d": "2026-12-24", "wf": "#7", "name": "Shipment Confirmation Export", "e": 6, "s": 1, "f": 0, "x": 1, "i": 4}, {"d": "2026-12-24", "wf": "#8", "name": "Inventory Reconciliation Export", "e": 48, "s": 7, "f": 36, "x": 5, "i": 0}, {"d": "2026-12-24", "wf": "#9", "name": "PO Cancellation", "e": 18, "s": 3, "f": 10, "x": 1, "i": 4}, {"d": "2026-12-24", "wf": "#10", "name": "Store Transfer Cancellation", "e": 15, "s": 3, "f": 8, "x": 1, "i": 3}, {"d": "2026-12-24", "wf": "#11", "name": "Inbound Shipment Import", "e": 14, "s": 6, "f": 7, "x": 0, "i": 1}, {"d": "2026-12-24", "wf": "#12", "name": "ST Receipt Export", "e": 13, "s": 1, "f": 0, "x": 0, "i": 12}, {"d": "2026-12-24", "wf": "#16", "name": "Supplier Return Request", "e": 21, "s": 6, "f": 13, "x": 0, "i": 2}, {"d": "2026-12-24", "wf": "#17", "name": "Supplier Return Ack", "e": 21, "s": 4, "f": 14, "x": 1, "i": 2}, {"d": "2026-12-24", "wf": "#18", "name": "SR Completed Export", "e": 48, "s": 7, "f": 0, "x": 0, "i": 41}, {"d": "2026-12-23", "wf": "#2", "name": "Supplier Import", "e": 1, "s": 0, "f": 0, "x": 0, "i": 1}, {"d": "2026-12-23", "wf": "#11", "name": "Inbound Shipment Import", "e": 17, "s": 8, "f": 8, "x": 0, "i": 1}, {"d": "2026-12-23", "wf": "#12", "name": "ST Receipt Export", "e": 16, "s": 0, "f": 0, "x": 0, "i": 16}, {"d": "2026-12-23", "wf": "#16", "name": "Supplier Return Request", "e": 45, "s": 12, "f": 29, "x": 0, "i": 4}, {"d": "2026-12-23", "wf": "#17", "name": "Supplier Return Ack", "e": 43, "s": 8, "f": 29, "x": 2, "i": 4}, {"d": "2026-12-23", "wf": "#18", "name": "SR Completed Export", "e": 20, "s": 0, "f": 0, "x": 0, "i": 20}, {"d": "2026-12-23", "wf": "-", "name": "Reset SR/ISN", "e": 3, "s": 0, "f": 0, "x": 0, "i": 3}, {"d": "2026-12-22", "wf": "#1", "name": "Item Import", "e": 1134, "s": 0, "f": 307, "x": 0, "i": 827}, {"d": "2026-12-22", "wf": "#3", "name": "Warehouse Import", "e": 6, "s": 3, "f": 0, "x": 0, "i": 3}, {"d": "2026-12-21", "wf": "#1", "name": "Item Import", "e": 6320, "s": 0, "f": 2037, "x": 0, "i": 4283}, {"d": "2026-12-21", "wf": "#3", "name": "Warehouse Import", "e": 30, "s": 15, "f": 0, "x": 0, "i": 15}, {"d": "2026-12-21", "wf": "#5", "name": "PO Receipt Export", "e": 148, "s": 0, "f": 0, "x": 0, "i": 148}, {"d": "2026-12-21", "wf": "#7", "name": "Shipment Confirmation Export", "e": 148, "s": 0, "f": 0, "x": 0, "i": 148}, {"d": "2026-12-20", "wf": "#1", "name": "Item Import", "e": 20644, "s": 0, "f": 6527, "x": 0, "i": 14117}, {"d": "2026-12-20", "wf": "#3", "name": "Warehouse Import", "e": 33, "s": 17, "f": 0, "x": 0, "i": 16}, {"d": "2026-12-20", "wf": "#5", "name": "PO Receipt Export", "e": 384, "s": 0, "f": 0, "x": 0, "i": 384}, {"d": "2026-12-20", "wf": "#7", "name": "Shipment Confirmation Export", "e": 384, "s": 0, "f": 0, "x": 0, "i": 384}, {"d": "2026-12-19", "wf": "#1", "name": "Item Import", "e": 27130, "s": 0, "f": 8587, "x": 0, "i": 18543}, {"d": "2026-12-19", "wf": "#3", "name": "Warehouse Import", "e": 48, "s": 24, "f": 0, "x": 0, "i": 24}, {"d": "2026-12-19", "wf": "#5", "name": "PO Receipt Export", "e": 384, "s": 0, "f": 0, "x": 0, "i": 384}, {"d": "2026-12-19", "wf": "#7", "name": "Shipment Confirmation Export", "e": 384, "s": 0, "f": 0, "x": 0, "i": 384}, {"d": "2026-12-18", "wf": "#1", "name": "Item Import", "e": 51383, "s": 0, "f": 16619, "x": 0, "i": 34764}, {"d": "2026-12-18", "wf": "#3", "name": "Warehouse Import", "e": 128, "s": 64, "f": 0, "x": 0, "i": 64}, {"d": "2026-12-18", "wf": "#5", "name": "PO Receipt Export", "e": 384, "s": 0, "f": 0, "x": 0, "i": 384}, {"d": "2026-12-18", "wf": "#7", "name": "Shipment Confirmation Export", "e": 384, "s": 0, "f": 0, "x": 0, "i": 384}, {"d": "2026-12-17", "wf": "#1", "name": "Item Import", "e": 16957, "s": 0, "f": 4610, "x": 0, "i": 12347}, {"d": "2026-12-17", "wf": "#3", "name": "Warehouse Import", "e": 112, "s": 58, "f": 0, "x": 0, "i": 54}, {"d": "2026-12-17", "wf": "#4", "name": "Purchase Order Import", "e": 1, "s": 1, "f": 0, "x": 0, "i": 0}, {"d": "2026-12-17", "wf": "#5", "name": "PO Receipt Export", "e": 100, "s": 0, "f": 0, "x": 0, "i": 100}, {"d": "2026-12-17", "wf": "#6", "name": "Shipment Request Import", "e": 1, "s": 1, "f": 0, "x": 0, "i": 0}, {"d": "2026-12-17", "wf": "#7", "name": "Shipment Confirmation Export", "e": 100, "s": 0, "f": 0, "x": 0, "i": 100}, {"d": "2026-12-17", "wf": "#9", "name": "PO Cancellation", "e": 1, "s": 1, "f": 0, "x": 0, "i": 0}, {"d": "2026-12-17", "wf": "#10", "name": "Store Transfer Cancellation", "e": 1, "s": 1, "f": 0, "x": 0, "i": 0}, {"d": "2026-12-16", "wf": "#2", "name": "Supplier Import", "e": 43, "s": 11, "f": 21, "x": 0, "i": 11}, {"d": "2026-12-15", "wf": "#4", "name": "Purchase Order Import", "e": 15, "s": 7, "f": 5, "x": 0, "i": 3}, {"d": "2026-12-15", "wf": "#5", "name": "PO Receipt Export", "e": 15, "s": 2, "f": 4, "x": 1, "i": 8}, {"d": "2026-12-15", "wf": "#6", "name": "Shipment Request Import", "e": 3, "s": 3, "f": 0, "x": 0, "i": 0}, {"d": "2026-12-15", "wf": "#7", "name": "Shipment Confirmation Export", "e": 5, "s": 1, "f": 0, "x": 0, "i": 4}], "ltot": [{"wf": "#1", "name": "Item Import", "e": 162355, "s": 2, "f": 50368, "x": 0, "i": 111985, "days": 9, "per": "18039.4", "last": "2026-12-28 11:32", "since": "1", "lasterr": ""}, {"wf": "#2", "name": "Supplier Import", "e": 111, "s": 37, "f": 42, "x": 0, "i": 32, "days": 3, "per": "37.0", "last": "2026-12-24 14:48", "since": "94", "lasterr": ""}, {"wf": "#3", "name": "Warehouse Import", "e": 535, "s": 268, "f": 10, "x": 0, "i": 257, "days": 9, "per": "59.4", "last": "2026-12-28 07:32", "since": "5", "lasterr": ""}, {"wf": "#4", "name": "Purchase Order Import", "e": 68, "s": 37, "f": 24, "x": 0, "i": 7, "days": 3, "per": "22.7", "last": "2026-12-24 22:09", "since": "86", "lasterr": ""}, {"wf": "#5", "name": "PO Receipt Export", "e": 1799, "s": 2, "f": 4, "x": 1, "i": 1792, "days": 8, "per": "224.9", "last": "2026-12-28 12:31", "since": "0", "lasterr": "2026-12-15 16:16"}, {"wf": "#6", "name": "Shipment Request Import", "e": 30, "s": 14, "f": 16, "x": 0, "i": 0, "days": 3, "per": "10.0", "last": "2026-12-24 22:10", "since": "86", "lasterr": ""}, {"wf": "#7", "name": "Shipment Confirmation Export", "e": 1794, "s": 2, "f": 0, "x": 1, "i": 1791, "days": 9, "per": "199.3", "last": "2026-12-28 12:31", "since": "0", "lasterr": "2026-12-24 21:47"}, {"wf": "#8", "name": "Inventory Reconciliation Export", "e": 432, "s": 391, "f": 36, "x": 5, "i": 0, "days": 3, "per": "144.0", "last": "2026-12-28 12:31", "since": "0", "lasterr": "2026-12-24 19:13"}, {"wf": "#9", "name": "PO Cancellation", "e": 19, "s": 4, "f": 10, "x": 1, "i": 4, "days": 2, "per": "9.5", "last": "2026-12-24 22:09", "since": "86", "lasterr": "2026-12-24 22:09"}, {"wf": "#10", "name": "Store Transfer Cancellation", "e": 16, "s": 4, "f": 8, "x": 1, "i": 3, "days": 2, "per": "8.0", "last": "2026-12-24 22:10", "since": "86", "lasterr": "2026-12-24 22:10"}, {"wf": "#11", "name": "Inbound Shipment Import", "e": 31, "s": 14, "f": 15, "x": 0, "i": 2, "days": 2, "per": "15.5", "last": "2026-12-24 22:18", "since": "86", "lasterr": ""}, {"wf": "#12", "name": "ST Receipt Export", "e": 413, "s": 1, "f": 0, "x": 0, "i": 412, "days": 4, "per": "103.3", "last": "2026-12-28 12:31", "since": "0", "lasterr": ""}, {"wf": "#16", "name": "Supplier Return Request", "e": 66, "s": 18, "f": 42, "x": 0, "i": 6, "days": 2, "per": "33.0", "last": "2026-12-24 22:41", "since": "86", "lasterr": ""}, {"wf": "#17", "name": "Supplier Return Ack", "e": 64, "s": 12, "f": 43, "x": 3, "i": 6, "days": 2, "per": "32.0", "last": "2026-12-24 22:41", "since": "86", "lasterr": "2026-12-24 22:41"}, {"wf": "#18", "name": "SR Completed Export", "e": 454, "s": 8, "f": 0, "x": 0, "i": 446, "days": 4, "per": "113.5", "last": "2026-12-28 12:31", "since": "0", "lasterr": ""}, {"wf": "#19", "name": "Inventory Sync Export", "e": 3, "s": 0, "f": 1, "x": 2, "i": 0, "days": 1, "per": "3.0", "last": "2026-12-28 11:34", "since": "1", "lasterr": "2026-12-28 11:34"}, {"wf": "-", "name": "Reset SR/ISN", "e": 3, "s": 0, "f": 0, "x": 0, "i": 3, "days": 1, "per": "3.0", "last": "2026-12-23 16:44", "since": "116", "lasterr": ""}], "lhour": {"day": "2026-12-28", "rows": [{"wf": "#1", "name": "Item Import", "h": [2189, 1751, 1831, 1885, 665, 1491, 1860, 2358, 1396, 1038, 1474, 1181, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]}, {"wf": "#3", "name": "Warehouse Import", "h": [0, 0, 0, 26, 0, 0, 2, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]}, {"wf": "#5", "name": "PO Receipt Export", "h": [16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 12, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]}, {"wf": "#7", "name": "Shipment Confirmation Export", "h": [16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 12, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]}, {"wf": "#8", "name": "Inventory Reconciliation Export", "h": [16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 12, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]}, {"wf": "#12", "name": "ST Receipt Export", "h": [16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 12, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]}, {"wf": "#18", "name": "SR Completed Export", "h": [16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 12, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]}, {"wf": "#19", "name": "Inventory Sync Export", "h": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]}]}, "lrsn": [{"wf": "#1", "name": "Item Import", "cls": "FAILED", "reason": "CATEGORY_NOT_MAPPED", "n": 50363, "last": "2026-12-28 11:32"}, {"wf": "#1", "name": "Item Import", "cls": "FAILED", "reason": "VALIDATION", "n": 4, "last": "2026-12-24 23:04"}, {"wf": "#1", "name": "Item Import", "cls": "FAILED", "reason": "NO_L2_ROUTE", "n": 1, "last": "2026-12-24 23:04"}, {"wf": "#2", "name": "Supplier Import", "cls": "FAILED", "reason": "(no code in the text)", "n": 13, "last": "2026-12-24 14:48"}, {"wf": "#2", "name": "Supplier Import", "cls": "FAILED", "reason": "INVALID_ID", "n": 10, "last": "2026-12-24 14:48"}, {"wf": "#2", "name": "Supplier Import", "cls": "FAILED", "reason": "LENGTH_EXCEEDED", "n": 10, "last": "2026-12-24 14:48"}, {"wf": "#2", "name": "Supplier Import", "cls": "FAILED", "reason": "KEY_CONFLICT", "n": 5, "last": "2026-12-24 14:48"}, {"wf": "#2", "name": "Supplier Import", "cls": "FAILED", "reason": "INCOMPLETE_MASTER_DATA", "n": 4, "last": "2026-12-16 19:45"}, {"wf": "#3", "name": "Warehouse Import", "cls": "FAILED", "reason": "(no code in the text)", "n": 4, "last": "2026-12-24 15:07"}, {"wf": "#3", "name": "Warehouse Import", "cls": "FAILED", "reason": "INVALID_ID", "n": 3, "last": "2026-12-24 15:07"}, {"wf": "#3", "name": "Warehouse Import", "cls": "FAILED", "reason": "KEY_CONFLICT", "n": 1, "last": "2026-12-24 15:07"}, {"wf": "#3", "name": "Warehouse Import", "cls": "FAILED", "reason": "LENGTH_EXCEEDED", "n": 1, "last": "2026-12-24 15:07"}, {"wf": "#3", "name": "Warehouse Import", "cls": "FAILED", "reason": "INVALID_GLOBAL_ID", "n": 1, "last": "2026-12-24 15:07"}, {"wf": "#4", "name": "Purchase Order Import", "cls": "FAILED", "reason": "(no code in the text)", "n": 5, "last": "2026-12-15 16:50"}, {"wf": "#4", "name": "Purchase Order Import", "cls": "FAILED", "reason": "INVALID_FIRST_SKU", "n": 4, "last": "2026-12-24 19:37"}, {"wf": "#4", "name": "Purchase Order Import", "cls": "FAILED", "reason": "INVALID_ID", "n": 4, "last": "2026-12-24 19:37"}, {"wf": "#4", "name": "Purchase Order Import", "cls": "FAILED", "reason": "LENGTH_EXCEEDED", "n": 4, "last": "2026-12-24 19:37"}, {"wf": "#4", "name": "Purchase Order Import", "cls": "FAILED", "reason": "NO_LINES", "n": 4, "last": "2026-12-24 19:37"}, {"wf": "#4", "name": "Purchase Order Import", "cls": "FAILED", "reason": "INVALID_LINES", "n": 3, "last": "2026-12-24 19:37"}, {"wf": "#5", "name": "PO Receipt Export", "cls": "FAILED", "reason": "MISSING_ARRIVAL_TIME", "n": 4, "last": "2026-12-15 17:45"}, {"wf": "#5", "name": "PO Receipt Export", "cls": "ERROR", "reason": "INVALID_WAREHOUSE", "n": 1, "last": "2026-12-15 16:16"}, {"wf": "#6", "name": "Shipment Request Import", "cls": "FAILED", "reason": "INVALID_LINES", "n": 4, "last": "2026-12-24 22:02"}, {"wf": "#6", "name": "Shipment Request Import", "cls": "FAILED", "reason": "INVALID_SHIPMENT_TYPE", "n": 2, "last": "2026-12-24 22:02"}, {"wf": "#6", "name": "Shipment Request Import", "cls": "FAILED", "reason": "INVALID_TRANSFER_ID", "n": 2, "last": "2026-12-24 22:02"}, {"wf": "#6", "name": "Shipment Request Import", "cls": "FAILED", "reason": "NO_LINES", "n": 2, "last": "2026-12-24 22:02"}, {"wf": "#6", "name": "Shipment Request Import", "cls": "FAILED", "reason": "TRANSFER_ID_CONFLICT", "n": 2, "last": "2026-12-24 22:02"}, {"wf": "#6", "name": "Shipment Request Import", "cls": "FAILED", "reason": "FIELD_LENGTH_EXCEEDED", "n": 2, "last": "2026-12-24 22:02"}, {"wf": "#6", "name": "Shipment Request Import", "cls": "FAILED", "reason": "FIRST_SKU_NOT_FOUND", "n": 2, "last": "2026-12-24 22:02"}, {"wf": "#7", "name": "Shipment Confirmation Export", "cls": "ERROR", "reason": "INVALID_WAREHOUSE", "n": 1, "last": "2026-12-24 21:47"}, {"wf": "#8", "name": "Inventory Reconciliation Export", "cls": "FAILED", "reason": "CONFIG_MISSING", "n": 36, "last": "2026-12-24 18:25"}, {"wf": "#8", "name": "Inventory Reconciliation Export", "cls": "ERROR", "reason": "INVALID_WAREHOUSE", "n": 3, "last": "2026-12-24 19:13"}, {"wf": "#8", "name": "Inventory Reconciliation Export", "cls": "ERROR", "reason": "PROCESS_NOT_FOUND", "n": 2, "last": "2026-12-24 19:13"}, {"wf": "#9", "name": "PO Cancellation", "cls": "FAILED", "reason": "(no code in the text)", "n": 4, "last": "2026-12-24 22:09"}, {"wf": "#9", "name": "PO Cancellation", "cls": "FAILED", "reason": "REFERENCE_MISMATCH", "n": 2, "last": "2026-12-24 22:09"}, {"wf": "#9", "name": "PO Cancellation", "cls": "ERROR", "reason": "(no code in the text)", "n": 1, "last": "2026-12-24 22:09"}, {"wf": "#9", "name": "PO Cancellation", "cls": "FAILED", "reason": "INVALID_ID", "n": 1, "last": "2026-12-24 22:09"}, {"wf": "#9", "name": "PO Cancellation", "cls": "FAILED", "reason": "LENGTH_EXCEEDED", "n": 1, "last": "2026-12-24 22:09"}, {"wf": "#9", "name": "PO Cancellation", "cls": "FAILED", "reason": "NOT_ELIGIBLE", "n": 1, "last": "2026-12-24 22:09"}, {"wf": "#9", "name": "PO Cancellation", "cls": "FAILED", "reason": "ORIGINAL_NOT_FOUND", "n": 1, "last": "2026-12-24 22:09"}, {"wf": "#10", "name": "Store Transfer Cancellation", "cls": "FAILED", "reason": "(no code in the text)", "n": 3, "last": "2026-12-24 22:10"}, {"wf": "#10", "name": "Store Transfer Cancellation", "cls": "FAILED", "reason": "ALLOCATED_OR_PICKED", "n": 1, "last": "2026-12-24 22:10"}, {"wf": "#10", "name": "Store Transfer Cancellation", "cls": "FAILED", "reason": "LENGTH_EXCEEDED", "n": 1, "last": "2026-12-24 22:10"}, {"wf": "#10", "name": "Store Transfer Cancellation", "cls": "FAILED", "reason": "ORDER_NOT_FOUND", "n": 1, "last": "2026-12-24 22:10"}, {"wf": "#10", "name": "Store Transfer Cancellation", "cls": "FAILED", "reason": "REFERENCE_MISMATCH", "n": 1, "last": "2026-12-24 22:10"}, {"wf": "#10", "name": "Store Transfer Cancellation", "cls": "FAILED", "reason": "TRANSFER_ID_MISMATCH", "n": 1, "last": "2026-12-24 22:10"}, {"wf": "#10", "name": "Store Transfer Cancellation", "cls": "ERROR", "reason": "(no code in the text)", "n": 1, "last": "2026-12-24 22:10"}, {"wf": "#11", "name": "Inbound Shipment Import", "cls": "FAILED", "reason": "INVALID_LINES", "n": 4, "last": "2026-12-24 22:18"}, {"wf": "#11", "name": "Inbound Shipment Import", "cls": "FAILED", "reason": "INVALID_SHIPMENT_TYPE", "n": 3, "last": "2026-12-24 22:18"}, {"wf": "#11", "name": "Inbound Shipment Import", "cls": "FAILED", "reason": "INVALID_TRANSFER_ID", "n": 2, "last": "2026-12-24 22:18"}, {"wf": "#11", "name": "Inbound Shipment Import", "cls": "FAILED", "reason": "NO_LINES", "n": 2, "last": "2026-12-24 22:18"}, {"wf": "#11", "name": "Inbound Shipment Import", "cls": "FAILED", "reason": "FIELD_LENGTH_EXCEEDED", "n": 2, "last": "2026-12-24 22:18"}, {"wf": "#11", "name": "Inbound Shipment Import", "cls": "FAILED", "reason": "FIRST_SKU_NOT_FOUND", "n": 2, "last": "2026-12-24 22:18"}, {"wf": "#16", "name": "Supplier Return Request", "cls": "FAILED", "reason": "INVALID_LINES", "n": 9, "last": "2026-12-24 22:41"}, {"wf": "#16", "name": "Supplier Return Request", "cls": "FAILED", "reason": "INVALID_SUPPLIER_ID", "n": 6, "last": "2026-12-24 22:41"}, {"wf": "#16", "name": "Supplier Return Request", "cls": "FAILED", "reason": "SUPPLIER_NOT_MAPPED", "n": 5, "last": "2026-12-24 22:41"}, {"wf": "#16", "name": "Supplier Return Request", "cls": "FAILED", "reason": "NO_LINES", "n": 3, "last": "2026-12-24 22:41"}, {"wf": "#16", "name": "Supplier Return Request", "cls": "FAILED", "reason": "SUPPLIER_MAPPING_AMBIGUOUS", "n": 3, "last": "2026-12-24 22:41"}, {"wf": "#16", "name": "Supplier Return Request", "cls": "FAILED", "reason": "SUPPLIER_NOT_IN_WAREHOUSE", "n": 3, "last": "2026-12-24 22:41"}, {"wf": "#16", "name": "Supplier Return Request", "cls": "FAILED", "reason": "INVALID_REASON", "n": 3, "last": "2026-12-24 22:41"}, {"wf": "#16", "name": "Supplier Return Request", "cls": "FAILED", "reason": "INVALID_REFERENCE", "n": 3, "last": "2026-12-24 22:41"}, {"wf": "#16", "name": "Supplier Return Request", "cls": "FAILED", "reason": "FIELD_LENGTH_EXCEEDED", "n": 3, "last": "2026-12-24 22:41"}, {"wf": "#16", "name": "Supplier Return Request", "cls": "FAILED", "reason": "FIRST_SKU_NOT_FOUND", "n": 3, "last": "2026-12-24 22:41"}, {"wf": "#16", "name": "Supplier Return Request", "cls": "FAILED", "reason": "(no code in the text)", "n": 1, "last": "2026-12-23 11:40"}, {"wf": "#17", "name": "Supplier Return Ack", "cls": "FAILED", "reason": "INVALID_LINES", "n": 9, "last": "2026-12-24 22:41"}, {"wf": "#17", "name": "Supplier Return Ack", "cls": "FAILED", "reason": "INVALID_SUPPLIER_ID", "n": 6, "last": "2026-12-24 22:41"}, {"wf": "#17", "name": "Supplier Return Ack", "cls": "FAILED", "reason": "SUPPLIER_NOT_MAPPED", "n": 4, "last": "2026-12-24 22:41"}, {"wf": "#17", "name": "Supplier Return Ack", "cls": "FAILED", "reason": "NO_LINES", "n": 3, "last": "2026-12-24 22:41"}, {"wf": "#17", "name": "Supplier Return Ack", "cls": "FAILED", "reason": "SUPPLIER_MAPPING_AMBIGUOUS", "n": 3, "last": "2026-12-24 22:41"}, {"wf": "#17", "name": "Supplier Return Ack", "cls": "FAILED", "reason": "SUPPLIER_NOT_IN_WAREHOUSE", "n": 3, "last": "2026-12-24 22:41"}, {"wf": "#17", "name": "Supplier Return Ack", "cls": "FAILED", "reason": "INVALID_MESSAGE", "n": 3, "last": "2026-12-24 22:41"}, {"wf": "#17", "name": "Supplier Return Ack", "cls": "FAILED", "reason": "INVALID_REASON", "n": 3, "last": "2026-12-24 22:41"}, {"wf": "#17", "name": "Supplier Return Ack", "cls": "FAILED", "reason": "INVALID_REFERENCE", "n": 3, "last": "2026-12-24 22:41"}, {"wf": "#17", "name": "Supplier Return Ack", "cls": "ERROR", "reason": "INVALID_JSON", "n": 3, "last": "2026-12-24 22:41"}, {"wf": "#17", "name": "Supplier Return Ack", "cls": "FAILED", "reason": "FIELD_LENGTH_EXCEEDED", "n": 3, "last": "2026-12-24 22:41"}, {"wf": "#17", "name": "Supplier Return Ack", "cls": "FAILED", "reason": "FIRST_SKU_NOT_FOUND", "n": 3, "last": "2026-12-24 22:41"}, {"wf": "#19", "name": "Inventory Sync Export", "cls": "ERROR", "reason": "INVALID_WAREHOUSE", "n": 1, "last": "2026-12-28 11:34"}, {"wf": "#19", "name": "Inventory Sync Export", "cls": "ERROR", "reason": "SNAPSHOT_NOT_FOUND", "n": 1, "last": "2026-12-28 11:34"}, {"wf": "#19", "name": "Inventory Sync Export", "cls": "FAILED", "reason": "CONFIG_MISSING", "n": 1, "last": "2026-12-28 11:34"}], "item": [{"d": "2026-12-28", "calls": 13614, "staged": 13614, "created": 947, "updated": 7162, "rejected": 5481, "failed": 24, "skus": 509}, {"d": "2026-12-27", "calls": 11914, "staged": 11914, "created": 971, "updated": 5275, "rejected": 5658, "failed": 10, "skus": 512}, {"d": "2026-12-24", "calls": 1529, "staged": 1531, "created": 195, "updated": 786, "rejected": 542, "failed": 8, "skus": 287}, {"d": "2026-12-22", "calls": 824, "staged": 824, "created": 17, "updated": 497, "rejected": 307, "failed": 3, "skus": 206}, {"d": "2026-12-21", "calls": 4281, "staged": 4281, "created": 2, "updated": 2240, "rejected": 2037, "failed": 2, "skus": 377}, {"d": "2026-12-20", "calls": 14113, "staged": 14113, "created": 2, "updated": 7580, "rejected": 6527, "failed": 4, "skus": 529}, {"d": "2026-12-19", "calls": 18539, "staged": 18539, "created": 0, "updated": 9948, "rejected": 8587, "failed": 4, "skus": 528}, {"d": "2026-12-18", "calls": 34739, "staged": 34739, "created": 3, "updated": 18092, "rejected": 16619, "failed": 25, "skus": 519}, {"d": "2026-12-17", "calls": 12320, "staged": 12320, "created": 163, "updated": 7520, "rejected": 4610, "failed": 27, "skus": 513}], "skus": [{"sku": "NVQA028", "n": 413, "days": 8, "reason": "CATEGORY_NOT_MAPPED", "path": "General Merchandise|Books / Magazines|Books", "first": "2026-12-17 17:46", "last": "2026-12-28 11:32"}, {"sku": "NVQA029", "n": 398, "days": 8, "reason": "CATEGORY_NOT_MAPPED", "path": "General Merchandise|Books / Magazines|Books", "first": "2026-12-17 17:46", "last": "2026-12-28 11:32"}, {"sku": "NVQA042", "n": 359, "days": 9, "reason": "CATEGORY_NOT_MAPPED", "path": "Packaged Foods|Canned / Jarred / Instant Meals", "first": "2026-12-17 18:15", "last": "2026-12-28 11:32"}, {"sku": "NVQA032", "n": 339, "days": 9, "reason": "CATEGORY_NOT_MAPPED", "path": "General Merchandise|Books / Magazines|Books", "first": "2026-12-17 18:01", "last": "2026-12-28 11:16"}, {"sku": "MMQA104", "n": 323, "days": 9, "reason": "CATEGORY_NOT_MAPPED", "path": "General Merchandise|Apparel / Footwear / Sports Equipment|apparel", "first": "2026-12-17 17:47", "last": "2026-12-28 10:46"}, {"sku": "MMQA189", "n": 318, "days": 9, "reason": "CATEGORY_NOT_MAPPED", "path": "Packaged Foods|Canned / Jarred / Instant Meals", "first": "2026-12-17 17:47", "last": "2026-12-28 11:31"}, {"sku": "MMQA198", "n": 313, "days": 8, "reason": "CATEGORY_NOT_MAPPED", "path": "Packaged Foods|Canned / Jarred / Instant Meals", "first": "2026-12-17 18:46", "last": "2026-12-28 11:31"}, {"sku": "MMQA112", "n": 311, "days": 9, "reason": "CATEGORY_NOT_MAPPED", "path": "Packaged Foods|Canned / Jarred / Instant Meals", "first": "2026-12-17 18:16", "last": "2026-12-28 11:01"}, {"sku": "MMQA130", "n": 311, "days": 9, "reason": "CATEGORY_NOT_MAPPED", "path": "Packaged Foods|Canned / Jarred / Instant Meals", "first": "2026-12-17 17:47", "last": "2026-12-28 11:32"}, {"sku": "MMQA128", "n": 308, "days": 9, "reason": "CATEGORY_NOT_MAPPED", "path": "General Merchandise|Toys|Activity Toys", "first": "2026-12-17 17:46", "last": "2026-12-28 11:32"}, {"sku": "MMQA115", "n": 306, "days": 9, "reason": "CATEGORY_NOT_MAPPED", "path": "Packaged Foods|Canned / Jarred / Instant Meals", "first": "2026-12-17 18:46", "last": "2026-12-28 10:46"}, {"sku": "MMQA135", "n": 303, "days": 9, "reason": "CATEGORY_NOT_MAPPED", "path": "General Merchandise|Apparel / Footwear / Sports Equipment|apparel", "first": "2026-12-17 17:46", "last": "2026-12-28 11:32"}, {"sku": "MMQA183", "n": 303, "days": 9, "reason": "CATEGORY_NOT_MAPPED", "path": "Packaged Foods|Canned / Jarred / Instant Meals", "first": "2026-12-17 17:47", "last": "2026-12-28 11:01"}, {"sku": "MMQA116", "n": 302, "days": 9, "reason": "CATEGORY_NOT_MAPPED", "path": "Packaged Foods|Canned / Jarred / Instant Meals", "first": "2026-12-17 19:15", "last": "2026-12-28 11:32"}, {"sku": "MMQA173", "n": 302, "days": 9, "reason": "CATEGORY_NOT_MAPPED", "path": "General Merchandise|Books / Magazines|Books", "first": "2026-12-17 17:46", "last": "2026-12-28 10:32"}, {"sku": "MMQA106", "n": 301, "days": 9, "reason": "CATEGORY_NOT_MAPPED", "path": "General Merchandise|Books / Magazines|Books", "first": "2026-12-17 17:45", "last": "2026-12-28 11:31"}, {"sku": "MMQA191", "n": 301, "days": 9, "reason": "CATEGORY_NOT_MAPPED", "path": "Packaged Foods|Canned / Jarred / Instant Meals", "first": "2026-12-17 18:32", "last": "2026-12-28 11:01"}, {"sku": "NVQA074", "n": 301, "days": 9, "reason": "CATEGORY_NOT_MAPPED", "path": "General Merchandise|Books / Magazines|Books", "first": "2026-12-17 18:31", "last": "2026-12-28 11:32"}, {"sku": "MMQA134", "n": 299, "days": 9, "reason": "CATEGORY_NOT_MAPPED", "path": "Packaged Foods|Canned / Jarred / Instant Meals", "first": "2026-12-17 17:47", "last": "2026-12-28 11:32"}, {"sku": "MMQA138", "n": 299, "days": 8, "reason": "CATEGORY_NOT_MAPPED", "path": "Packaged Foods|Canned / Jarred / Instant Meals", "first": "2026-12-17 17:46", "last": "2026-12-28 11:32"}, {"sku": "MMQA187", "n": 299, "days": 9, "reason": "CATEGORY_NOT_MAPPED", "path": "Packaged Foods|Canned / Jarred / Instant Meals", "first": "2026-12-17 18:46", "last": "2026-12-28 11:01"}, {"sku": "MMQA190", "n": 299, "days": 9, "reason": "CATEGORY_NOT_MAPPED", "path": "Packaged Foods|Canned / Jarred / Instant Meals", "first": "2026-12-17 18:01", "last": "2026-12-28 10:01"}, {"sku": "MMQA193", "n": 299, "days": 9, "reason": "CATEGORY_NOT_MAPPED", "path": "Packaged Foods|Canned / Jarred / Instant Meals", "first": "2026-12-17 17:47", "last": "2026-12-28 11:16"}, {"sku": "NVQA073", "n": 298, "days": 8, "reason": "CATEGORY_NOT_MAPPED", "path": "Packaged Foods|Canned / Jarred / Instant Meals", "first": "2026-12-17 17:47", "last": "2026-12-28 10:46"}, {"sku": "NVQA049", "n": 297, "days": 8, "reason": "CATEGORY_NOT_MAPPED", "path": "Packaged Foods|Canned / Jarred / Instant Meals", "first": "2026-12-17 18:16", "last": "2026-12-28 11:32"}, {"sku": "NVQA068", "n": 297, "days": 9, "reason": "CATEGORY_NOT_MAPPED", "path": "General Merchandise|Books / Magazines|Books", "first": "2026-12-17 18:16", "last": "2026-12-28 11:31"}, {"sku": "MMQA107", "n": 295, "days": 9, "reason": "CATEGORY_NOT_MAPPED", "path": "Packaged Foods|Canned / Jarred / Instant Meals", "first": "2026-12-17 17:47", "last": "2026-12-28 11:01"}, {"sku": "MMQA194", "n": 295, "days": 8, "reason": "CATEGORY_NOT_MAPPED", "path": "Packaged Foods|Canned / Jarred / Instant Meals", "first": "2026-12-17 18:32", "last": "2026-12-28 10:47"}, {"sku": "MMQA117", "n": 294, "days": 9, "reason": "CATEGORY_NOT_MAPPED", "path": "Packaged Foods|Canned / Jarred / Instant Meals", "first": "2026-12-17 18:15", "last": "2026-12-28 11:31"}, {"sku": "MMQA153", "n": 294, "days": 8, "reason": "CATEGORY_NOT_MAPPED", "path": "Packaged Foods|Canned / Jarred / Instant Meals", "first": "2026-12-17 18:02", "last": "2026-12-28 11:01"}], "findings": ["<b>#1 Item is called around the clock since 17 Dec<\/b>: 111,873 calls in the log, one item per call; 50,368 were rejected (CATEGORY_NOT_MAPPED). About 529 SKUs, all NVQA... / MMQA... (QA SKUs), are rejected and sent again 10 to 30 times a day each: it looks like a test feed on a resend loop (the Log table tab). The staging table keeps only the latest request per SKU, so the Staging records tab shows 2,655 #1 records only.", "<b>#8 runs too often<\/b>: 417 runs, every 15 minutes per warehouse since 27 Dec, the same schedule as the event exports #5, #7, #12, #18. The scope asks for one run a day per warehouse.", "<b>#3 Warehouse<\/b> gets 15 to 64 updates a day and no new warehouses: Boomi seems to resend the full list.", "<b>Failures on 24 Dec<\/b> (#2 to #16) are the test runs; no failure from live traffic after that, except #1.", "<b>No outbound event is waiting<\/b> in any warehouse. #19 has no record yet (hold events not enabled)."]};
+const $ = s => document.querySelector(s);
+const fmt = v => (v == null || v === '') ? '' : Number(v).toLocaleString('en-US');
+const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const NS = 'http://www.w3.org/2000/svg';
+
+// ------------------------------------------------------------------ days and filter state
+const days = [];
+for (let d = new Date(D.from + 'T00:00:00'); d <= new Date(D.to + 'T00:00:00'); d.setDate(d.getDate() + 1)) {
+  days.push(d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'));
+}
+const dayLabel = d => new Date(d + 'T00:00:00').toLocaleDateString('en-GB', { day: '2-digit', month: 'short' });
+const ifs = D.interfaces;
+const S = { from: days[0], to: days[days.length - 1], dir: 'all', wfs: new Set(ifs.map(i => i.wf)), tab: 'stg' };
+const dirOf = wf => { const i = ifs.find(x => x.wf === wf); return i ? i.dir : ''; };
+const nameOf = wf => { const i = ifs.find(x => x.wf === wf); return i ? i.name : wf; };
+const inDays = d => d >= S.from && d <= S.to;
+const wfOn = wf => {
+  const parts = String(wf).split(',').map(x => x.trim());
+  return parts.some(p => (S.wfs.has(p) || !ifs.some(i => i.wf === p)) && (S.dir === 'all' || dirOf(p) === S.dir || !dirOf(p)));
+};
+const selDays = () => days.filter(inDays);
+
+// ------------------------------------------------------------------ tooltip
+const tip = $('#tip');
+function showTip(e, el) {
+  tip.textContent = '';
+  const t = document.createElement('div'); t.textContent = el.dataset.t; t.style.color = css('--ink2'); tip.appendChild(t);
+  JSON.parse(el.dataset.r || '[]').forEach(([k, v, c]) => {
+    const r = document.createElement('div');
+    const key = document.createElement('span'); key.className = 'k'; key.style.background = c || css('--ink2');
+    const val = document.createElement('span'); val.className = 'v'; val.textContent = v;
+    const lab = document.createElement('span'); lab.textContent = '  ' + k;
+    r.append(key, val, lab); tip.appendChild(r);
+  });
+  tip.style.display = 'block';
+  const r = el.getBoundingClientRect();
+  const x = e && e.clientX != null ? e.clientX : r.left + r.width / 2, y = e && e.clientY != null ? e.clientY : r.top;
+  const w = tip.offsetWidth, h = tip.offsetHeight;
+  tip.style.left = Math.min(window.innerWidth - w - 8, x + 14) + 'px';
+  tip.style.top = Math.max(8, y - h - 10) + 'px';
+}
+function bindTips(root) {
+  root.querySelectorAll('[data-t]').forEach(el => {
+    el.addEventListener('pointermove', e => showTip(e, el));
+    el.addEventListener('pointerleave', () => tip.style.display = 'none');
+    el.addEventListener('focus', () => showTip(null, el));
+    el.addEventListener('blur', () => tip.style.display = 'none');
+  });
+}
+
+// ------------------------------------------------------------------ svg helpers
+function el(tag, attrs, parent) {
+  const e = document.createElementNS(NS, tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (parent) parent.appendChild(e);
+  return e;
+}
+function txt(parent, x, y, s, attrs) { const t = el('text', Object.assign({ x, y }, attrs || {}), parent); t.textContent = s; return t; }
+function niceStep(max) {
+  const raw = max / 4, p = Math.pow(10, Math.floor(Math.log10(raw || 1)));
+  return [1, 2, 2.5, 5, 10].map(m => m * p).find(s => s >= raw) || p * 10;
+}
+function legend(id, items) {
+  const L = $(id); L.textContent = '';
+  items.forEach(([k, c]) => { const s = document.createElement('span'); const i = document.createElement('i'); i.style.background = c;
+    s.append(i, document.createTextNode(k)); L.appendChild(s); });
+}
+function hbar(target, rows, segs, opt) {
+  // rows: [{label, vals:[..], total, tipTitle}] ; segs: [[name, colorVar]]
+  const box = $(target); box.textContent = '';
+  const W = Math.max(box.clientWidth, 320), lw = opt.labelW || 180, bh = 14, gap = 7, top = 4;
+  const H = top + rows.length * (bh + gap) + 24;
+  const svg = el('svg', { width: W, height: H, role: 'img' }, box);
+  const max = Math.max(1, ...rows.map(r => r.total)), step = niceStep(max), mx = Math.ceil(max / step) * step;
+  const pw = W - lw - 120, x0 = lw;
+  for (let v = 0; v <= mx; v += step) {
+    const x = x0 + pw * v / mx;
+    el('line', { x1: x, x2: x, y1: top, y2: H - 20, stroke: css('--grid') }, svg);
+    txt(svg, x, H - 6, fmt(v), { 'text-anchor': 'middle' });
+  }
+  rows.forEach((r, i) => {
+    const y = top + i * (bh + gap);
+    txt(svg, x0 - 8, y + bh - 3, r.label, { 'text-anchor': 'end', class: 'lab' });
+    let x = x0;
+    const parts = segs.map(([n, c], k) => [n, r.vals[k], css(c)]);
+    parts.forEach(([n, v, c], k) => {
+      if (!v) return;
+      const w = pw * v / mx, last = parts.slice(k + 1).every(p => !p[1]);
+      el('rect', { x, y, width: Math.max(w - (last ? 0 : 1.5), 1), height: bh, fill: c, rx: last ? 2 : 0 }, svg);
+      x += w;
+    });
+    const hit = el('rect', { x: x0, y: y - gap / 2, width: Math.max(x - x0, 8) + 100, height: bh + gap, fill: 'transparent',
+      class: 'mark', tabindex: 0, 'data-t': r.tipTitle || r.label,
+      'data-r': JSON.stringify([['total', fmt(r.total), css('--ink2')]].concat(parts.filter(p => p[1]).map(p => [p[0], fmt(p[1]), p[2]]))) }, svg);
+    txt(svg, x + 5, y + bh - 3, r.total ? fmt(r.total) + (r.extra || '') : 'no records', { class: r.total ? 'lab' : '' });
+  });
+  bindTips(box);
+}
+function columns(target, cols, segs) {
+  // cols: [{label, vals:[..], total}]
+  const box = $(target); box.textContent = '';
+  const W = Math.max(box.clientWidth, 320), H = 190, x0 = 48, yb = H - 22, top = 16;
+  const svg = el('svg', { width: W, height: H, role: 'img' }, box);
+  const max = Math.max(1, ...cols.map(c => c.total)), step = niceStep(max), mx = Math.ceil(max / step) * step;
+  const ph = yb - top;
+  for (let v = 0; v <= mx; v += step) {
+    const y = yb - ph * v / mx;
+    el('line', { x1: x0, x2: W - 4, y1: y, y2: y, stroke: css('--grid') }, svg);
+    txt(svg, x0 - 6, y + 4, fmt(v), { 'text-anchor': 'end' });
+  }
+  const slot = (W - x0 - 8) / Math.max(cols.length, 1), bw = Math.min(slot * 0.6, 34);
+  cols.forEach((c, i) => {
+    const cx = x0 + slot * (i + 0.5);
+    let y = yb;
+    const parts = segs.map(([n, col], k) => [n, c.vals[k], css(col)]);
+    parts.forEach(([n, v, col], k) => {
+      if (!v) return;
+      const h = ph * v / mx, last = parts.slice(k + 1).every(p => !p[1]);
+      el('rect', { x: cx - bw / 2, y: y - h + (last ? 0 : 1.5), width: bw, height: Math.max(h - (last ? 0 : 1.5), 1), fill: col }, svg);
+      y -= h;
+    });
+    if (c.total) txt(svg, cx, y - 4, fmt(c.total), { 'text-anchor': 'middle', class: 'lab' });
+    txt(svg, cx, H - 6, c.label, { 'text-anchor': 'middle' });
+    el('rect', { x: cx - slot / 2, y: top, width: slot, height: yb - top, fill: 'transparent', class: 'mark', tabindex: 0,
+      'data-t': c.tip || c.label,
+      'data-r': JSON.stringify([['total', fmt(c.total), css('--ink2')]].concat(parts.filter(p => p[1]).map(p => [p[0], fmt(p[1]), p[2]]))) }, svg);
+  });
+  el('line', { x1: x0, x2: W - 4, y1: yb, y2: yb, stroke: css('--ink2') }, svg);
+  bindTips(box);
+}
+
+// ------------------------------------------------------------------ sortable table
+function table(target, cols, rows, opt) {
+  // cols: [{k, h, num, fmt, html}] ; rows: [{}]
+  opt = opt || {};
+  const box = $(target); box.textContent = '';
+  if (!rows.length) { const p = document.createElement('div'); p.className = 'note'; p.textContent = opt.empty || 'No rows.'; box.appendChild(p); return; }
+  const t = document.createElement('table'), th = document.createElement('thead'), tb = document.createElement('tbody');
+  const hr = document.createElement('tr');
+  let sortK = opt.sort || null, dir = opt.dir || -1;
+  cols.forEach(c => {
+    const h = document.createElement('th'); h.textContent = c.h; if (c.num) h.className = 'num';
+    h.addEventListener('click', () => { if (sortK === c.k) dir = -dir; else { sortK = c.k; dir = c.num ? -1 : 1; } draw(); });
+    hr.appendChild(h); c.th = h;
+  });
+  th.appendChild(hr); t.append(th, tb); box.appendChild(t);
+  function draw() {
+    const rs = rows.slice();
+    if (sortK) rs.sort((a, b) => { const x = a[sortK], y = b[sortK];
+      return (typeof x === 'number' && typeof y === 'number' ? x - y : String(x).localeCompare(String(y))) * dir; });
+    cols.forEach(c => c.th.className = (c.num ? 'num ' : '') + (c.k === sortK ? (dir > 0 ? 'asc' : 'desc') : ''));
+    tb.textContent = '';
+    rs.forEach(r => {
+      const tr = document.createElement('tr');
+      cols.forEach(c => {
+        const td = document.createElement('td'); if (c.num) td.className = 'num';
+        if (c.cell) c.cell(td, r); else td.textContent = c.fmt ? c.fmt(r[c.k], r) : (r[c.k] == null ? '' : r[c.k]);
+        if (/^\d{4}-\d\d-\d\d/.test(td.textContent)) td.style.whiteSpace = 'nowrap';
+        tr.appendChild(td);
+      });
+      tb.appendChild(tr);
+    });
+    if (opt.after) opt.after(box);
+  }
+  draw();
+}
+function heatAlpha(v, max) { return v ? 0.12 + 0.5 * Math.log(1 + v) / Math.log(1 + max) : 0; }
+
+// ------------------------------------------------------------------ staging tab
+const SEG = [['OK', '--good'], ['Failed', '--crit'], ['Duplicate', '--neutral']];
+function kpis(target, list) {
+  const k = $(target); k.textContent = '';
+  list.forEach(([v, l]) => { const d = document.createElement('div'); d.className = 'kpi';
+    const b = document.createElement('b'); b.textContent = v; const s = document.createElement('span'); s.textContent = l;
+    d.append(b, s); k.appendChild(d); });
+}
+function renderStg() {
+  const rows = D.sday.filter(r => inDays(r.d) && wfOn(r.wf));
+  const sum = (a, k) => a.reduce((s, r) => s + r[k], 0);
+  const rec = sum(rows, 'rec'), fail = sum(rows, 'fail');
+  const act = new Set(rows.map(r => r.wf)).size, pend = D.pending.reduce((s, r) => s + r.n, 0);
+  kpis('#kpi-stg', [[fmt(rec), 'records'], [fmt(sum(rows, 'ok')), 'OK'], [fmt(fail), 'failed'],
+    [rec ? (100 * fail / rec).toFixed(1) + '%' : '-', 'failed share'],
+    [act + ' of ' + ifs.filter(i => wfOn(i.wf)).length, 'interfaces with traffic'], [fmt(pend), 'outbound events waiting (now)']]);
+  legend('#lg1', SEG.map(([n, c]) => [n, css(c)])); legend('#lg2', SEG.map(([n, c]) => [n, css(c)]));
+  // per interface
+  const per = ifs.filter(i => wfOn(i.wf)).map(i => {
+    const rr = rows.filter(r => r.wf === i.wf), f = sum(rr, 'fail');
+    return { label: i.wf + ' ' + i.name, tipTitle: i.wf + ' ' + i.name + ' (' + i.dir + ')',
+             vals: [sum(rr, 'ok'), f, sum(rr, 'dup')], total: sum(rr, 'rec'), extra: f ? '  (' + fmt(f) + ' failed)' : '' };
+  });
+  hbar('#ch-if', per, SEG, { labelW: 190 });
+  // per day
+  columns('#ch-day', selDays().map(d => { const rr = rows.filter(r => r.d === d);
+    return { label: dayLabel(d), tip: dayLabel(d) + ', all selected interfaces', vals: [sum(rr, 'ok'), sum(rr, 'fail'), sum(rr, 'dup')], total: sum(rr, 'rec') }; }), SEG);
+  // heat table
+  const sd = selDays(), withRec = ifs.filter(i => wfOn(i.wf) && rows.some(r => r.wf === i.wf));
+  const hmax = Math.max(1, ...rows.map(r => r.rec));
+  const hc = [{ k: 'name', h: 'Interface' }].concat(sd.map(d => ({ k: d, h: d.slice(8), num: true, cell: (td, r) => {
+      const m = r.cells[d]; td.className = 'heat';
+      if (!m) return;
+      td.style.background = 'rgba(' + css('--heat') + ',' + heatAlpha(m.rec, hmax).toFixed(2) + ')';
+      td.textContent = fmt(m.rec);
+      if (m.fail) { const s = document.createElement('div'); s.className = 'fail'; s.textContent = '(' + fmt(m.fail) + ')'; td.appendChild(s); }
+      td.tabIndex = 0; td.dataset.t = r.name + ', ' + dayLabel(d);
+      td.dataset.r = JSON.stringify([['records', fmt(m.rec), css('--ink2')], ['OK', fmt(m.ok), css('--good')],
+        ['failed', fmt(m.fail), css('--crit')], ['duplicate', fmt(m.dup), css('--neutral')], ['messages', fmt(m.msg), css('--ink2')]]);
+    } }))).concat([{ k: 'total', h: 'Total', num: true, fmt: v => fmt(v) }]);
+  table('#tb-heat', hc, withRec.map(i => { const cells = {}; rows.filter(r => r.wf === i.wf).forEach(r => cells[r.d] = r);
+    return { name: i.wf + ' ' + i.name, cells, total: sum(rows.filter(r => r.wf === i.wf), 'rec') }; }),
+    { after: bindTips, empty: 'No records for the selection.' });
+  // paths (whole period)
+  const paths = D.paths.slice().sort((a, b) => b.n - a.n);
+  const pcol = '--blue';
+  hbar('#ch-paths', paths.map(p => ({ label: p.path.length > 58 ? p.path.slice(0, 56) + '...' : p.path, tipTitle: p.path + ' - ' + p.reason,
+    vals: [p.n], total: p.n })), [['rejected SKUs', pcol]], { labelW: 330 });
+  // pending
+  table('#tb-pend', [{ k: 'w', h: 'Warehouse' }, { k: 'ev', h: 'Event' }, { k: 'wfs', h: 'Workflows' },
+    { k: 'n', h: 'Waiting', num: true, fmt: v => fmt(v) }, { k: 'oldest', h: 'Oldest' }, { k: 'age', h: 'Age (h)', num: true }],
+    D.pending, { empty: 'No outbound event is waiting (TRANSMITFLAG3 = 0) in any warehouse.' });
+  // reasons (whole period, interface filter applies)
+  table('#tb-rsn', [{ k: 'wf', h: 'WF' }, { k: 'name', h: 'Interface' }, { k: 'st', h: 'Status' }, { k: 'code', h: 'Reason' },
+    { k: 'n', h: 'Records', num: true, fmt: v => fmt(v) }, { k: 'days', h: 'Days', num: true }, { k: 'last', h: 'Last' }],
+    D.reasons.filter(r => wfOn(r.wf)).map(r => Object.assign({ name: nameOf(r.wf) }, r)), { sort: 'n' });
+  // status detail
+  table('#tb-stat', [{ k: 'd', h: 'Day' }, { k: 'wf', h: 'WF' }, { k: 'name', h: 'Interface' }, { k: 'st', h: 'Status' },
+    { k: 'grp', h: 'Group' }, { k: 'rec', h: 'Records', num: true, fmt: v => fmt(v) }],
+    D.sstat.filter(r => inDays(r.d) && wfOn(r.wf)).map(r => Object.assign({ name: nameOf(r.wf) }, r)), { sort: 'd' });
+}
+
+// ------------------------------------------------------------------ log tab
+const LSEG = [['Success', '--good'], ['Failed', '--crit'], ['Error', '--crit'], ['Info', '--neutral']];
+function renderLog() {
+  const rows = D.lday.filter(r => inDays(r.d) && wfOn(r.wf));
+  const sum = (a, k) => a.reduce((s, r) => s + r[k], 0);
+  const it = D.item.filter(r => inDays(r.d) && wfOn('#1'));
+  const calls = sum(it, 'calls'), rej = sum(it, 'rejected');
+  kpis('#kpi-log', [[fmt(sum(rows, 'e')), 'log lines'], [fmt(sum(rows, 'f') + sum(rows, 'x')), 'failed or error lines'],
+    [fmt(calls), '#1 Item calls'], [fmt(rej), '#1 items rejected'],
+    [calls ? (100 * rej / calls).toFixed(1) + '%' : '-', '#1 rejected share'],
+    [fmt(Math.max(0, ...it.map(r => r.skus))), '#1 rejected SKUs a day (max)']]);
+  const lseg = [['Success', '--good'], ['Failed or error', '--crit'], ['Info', '--neutral']];
+  legend('#lg3', lseg.map(([n, c]) => [n, css(c)]));
+  columns('#ch-lday', selDays().map(d => { const rr = rows.filter(r => r.d === d);
+    return { label: dayLabel(d), tip: dayLabel(d) + ', log lines', vals: [sum(rr, 's'), sum(rr, 'f') + sum(rr, 'x'), sum(rr, 'i')], total: sum(rr, 'e') }; }), lseg);
+  const iseg = [['Created or updated', '--good'], ['Rejected or failed', '--crit']];
+  legend('#lg4', iseg.map(([n, c]) => [n, css(c)]));
+  columns('#ch-item', selDays().map(d => { const m = it.find(r => r.d === d) || { calls: 0, created: 0, updated: 0, rejected: 0, failed: 0 };
+    return { label: dayLabel(d), tip: dayLabel(d) + ', #1 Item calls', vals: [m.created + m.updated, m.rejected + m.failed], total: m.calls }; }), iseg);
+  table('#tb-item', [{ k: 'd', h: 'Day', fmt: v => dayLabel(v) }, { k: 'calls', h: 'Calls', num: true, fmt: v => fmt(v) },
+    { k: 'created', h: 'Created', num: true, fmt: v => fmt(v) }, { k: 'updated', h: 'Updated', num: true, fmt: v => fmt(v) },
+    { k: 'rejected', h: 'Rejected', num: true, fmt: v => fmt(v) }, { k: 'failed', h: 'Failed', num: true, fmt: v => fmt(v) },
+    { k: 'pct', h: 'Rejected %', num: true, fmt: v => v.toFixed(1) }, { k: 'skus', h: 'Rejected SKUs', num: true, fmt: v => fmt(v) },
+    { k: 'per', h: 'Rejects per SKU', num: true, fmt: v => v.toFixed(1) }],
+    it.map(r => Object.assign({ pct: r.staged ? 100 * r.rejected / r.staged : 0, per: r.skus ? r.rejected / r.skus : 0 }, r)),
+    { sort: 'd', empty: 'No #1 calls for the selection.' });
+  // hourly
+  $('#hourday').textContent = D.lhour.day ? '(' + dayLabel(D.lhour.day) + ', to ' + (D.lsrc.last || '').slice(11) + ')' : '';
+  const hr = D.lhour.rows.filter(r => wfOn(r.wf)), hrs = [...Array(24).keys()].filter(h => D.lhour.rows.some(r => r.h[h]));
+  const hmax = Math.max(1, ...hr.flatMap(r => r.h));
+  table('#tb-hour', [{ k: 'name', h: 'Interface' }].concat(hrs.map(h => ({ k: 'h' + h, h: String(h).padStart(2, '0'), num: true,
+    cell: (td, r) => { const v = r.h[h]; td.className = 'heat'; if (!v) return; td.textContent = fmt(v);
+      td.style.background = 'rgba(' + css('--heat') + ',' + heatAlpha(v, hmax).toFixed(2) + ')';
+      td.tabIndex = 0; td.dataset.t = r.name + ', ' + String(h).padStart(2, '0') + ':00 - ' + String(h).padStart(2, '0') + ':59';
+      td.dataset.r = JSON.stringify([['log lines', fmt(v), css('--ink2')]]); } }))).concat([{ k: 'total', h: 'Total', num: true, fmt: v => fmt(v) }]),
+    hr.map(r => Object.assign({ total: r.h.reduce((a, b) => a + b, 0) }, r, { name: r.wf + ' ' + r.name })), { after: bindTips });
+  table('#tb-ltot', [{ k: 'wf', h: 'WF' }, { k: 'name', h: 'Interface' }, { k: 'e', h: 'Lines', num: true, fmt: v => fmt(v) },
+    { k: 's', h: 'Success', num: true, fmt: v => fmt(v) }, { k: 'f', h: 'Failed', num: true, fmt: v => fmt(v) },
+    { k: 'x', h: 'Error', num: true, fmt: v => fmt(v) }, { k: 'i', h: 'Info', num: true, fmt: v => fmt(v) },
+    { k: 'days', h: 'Active days', num: true }, { k: 'per', h: 'Lines per day', num: true }, { k: 'last', h: 'Last line' },
+    { k: 'since', h: 'Hours since', num: true }, { k: 'lasterr', h: 'Last error' }],
+    D.ltot.filter(r => r.e && wfOn(r.wf)), { sort: 'e' });
+  table('#tb-sku', [{ k: 'sku', h: 'SKU' }, { k: 'n', h: 'Times rejected', num: true, fmt: v => fmt(v) }, { k: 'days', h: 'Days', num: true },
+    { k: 'path', h: 'Category path' }, { k: 'first', h: 'First' }, { k: 'last', h: 'Last' }], wfOn('#1') ? D.skus : [], { sort: 'n' });
+  table('#tb-lrsn', [{ k: 'wf', h: 'WF' }, { k: 'name', h: 'Interface' }, { k: 'cls', h: 'Class' }, { k: 'reason', h: 'Reason' },
+    { k: 'n', h: 'Lines', num: true, fmt: v => fmt(v) }, { k: 'last', h: 'Last' }], D.lrsn.filter(r => wfOn(r.wf)), { sort: 'n' });
+}
+
+// ------------------------------------------------------------------ controls
+function render() { if (S.tab === 'stg') renderStg(); else renderLog(); }
+const fromSel = $('#from'), toSel = $('#to');
+days.forEach(d => { [fromSel, toSel].forEach(s => { const o = document.createElement('option'); o.value = d; o.textContent = dayLabel(d) + ' ' + d.slice(0, 4); s.appendChild(o); }); });
+fromSel.value = S.from; toSel.value = S.to;
+fromSel.onchange = () => { S.from = fromSel.value; if (S.from > S.to) { S.to = S.from; toSel.value = S.to; } render(); };
+toSel.onchange = () => { S.to = toSel.value; if (S.to < S.from) { S.from = S.to; fromSel.value = S.from; } render(); };
+document.querySelectorAll('[data-preset]').forEach(b => b.onclick = () => {
+  const p = b.dataset.preset; S.to = days[days.length - 1]; S.from = p === 'all' ? days[0] : days[Math.max(0, days.length - Number(p))];
+  fromSel.value = S.from; toSel.value = S.to; render(); });
+document.querySelectorAll('[data-dir]').forEach(b => b.onclick = () => {
+  S.dir = b.dataset.dir; document.querySelectorAll('[data-dir]').forEach(x => x.classList.toggle('on', x === b)); render(); });
+const chips = $('#chips');
+ifs.forEach(i => { const c = document.createElement('span'); c.className = 'chip on'; c.textContent = i.wf; c.title = i.name + ' (' + i.dir + ')';
+  c.tabIndex = 0; c.onclick = c.onkeydown = e => { if (e.type === 'keydown' && e.key !== 'Enter' && e.key !== ' ') return;
+    if (S.wfs.has(i.wf)) S.wfs.delete(i.wf); else S.wfs.add(i.wf); c.classList.toggle('on'); render(); };
+  chips.appendChild(c); });
+$('#allif').onclick = () => { ifs.forEach(i => S.wfs.add(i.wf)); chips.querySelectorAll('.chip').forEach(c => c.classList.add('on')); render(); };
+document.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => {
+  S.tab = b.dataset.tab; document.querySelectorAll('[data-tab]').forEach(x => x.classList.toggle('on', x === b));
+  $('#tab-stg').classList.toggle('hidden', S.tab !== 'stg'); $('#tab-log').classList.toggle('hidden', S.tab !== 'log'); render(); });
+$('#sources').textContent = 'Period ' + dayLabel(D.from) + ' to ' + dayLabel(D.to) + ' ' + D.to.slice(0, 4) + '. Sources: staging and registry tables (Report_Interface_Dashboard_By_Day.sql v2, run '
+  + D.runs.staging + ') and the log table BoomiInterface_LogStatus (Report_LogStatus_Dashboard_By_Day.sql v2, run ' + D.runs.log + ', '
+  + fmt(D.lsrc.lines) + ' lines). The filters apply to the charts and tables by day; tables marked "whole period" follow the interface filter only.';
+const fl = $('#findings');
+if (D.findings.length) D.findings.forEach(f => { const li = document.createElement('li'); li.innerHTML = f; fl.appendChild(li); });
+else { const li = document.createElement('li'); li.textContent = 'No findings file was given.'; fl.appendChild(li); }
+let rt; window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(render, 150); });
+window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', render);
+if (location.hash === '#log') document.querySelector('[data-tab="log"]').click(); else render();
+</script>
+</body>
+</html>
